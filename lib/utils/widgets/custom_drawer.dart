@@ -5,6 +5,7 @@ import 'package:handy_man/core/model/common/user/update_user_response.dart';
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/images.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/screen_size.dart';
 import 'package:handy_man/utils/router/routes.dart';
 import 'package:handy_man/utils/storage/hive_storage.dart';
@@ -132,10 +133,10 @@ class CustomDrawer extends StatelessWidget {
     final LoginResponse? user = userJson != null ? loginResponseFromJson(userJson) : null;
 
     final items = [
-      [LucideIcons.layoutDashboard, "Dashboard", 0],
-      [LucideIcons.search, user?.type == "V" ? "Quotation" : "Explore", 1],
-      [LucideIcons.brushCleaning, "Jobs", 2],
-      [LucideIcons.settings, "Settings", 3],
+      [LucideIcons.layoutDashboard, context.locale.common_dashboard, 0],
+      [LucideIcons.search, user?.type == "V" ? context.locale.nav_quotation : context.locale.nav_explore, 1],
+      [LucideIcons.brushCleaning, context.locale.nav_jobs , 2],
+      [LucideIcons.settings, context.locale.settings, 3],
     ];
 
     return ListView.builder(

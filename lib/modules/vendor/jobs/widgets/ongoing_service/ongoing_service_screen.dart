@@ -1,6 +1,7 @@
 import 'package:handy_man/core/model/vendor/jobs/ongoing_jobs_assigned_response.dart';
 import 'package:handy_man/modules/vendor/jobs/widgets/ongoing_service/ongoing_service_card.dart';
 import 'package:handy_man/modules/vendor/jobs/widgets/ongoing_service/ongoing_service_notifier.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/common_utils.dart';
 import 'package:handy_man/utils/helpers/loader.dart';
 import 'package:handy_man/utils/router/routes.dart';
@@ -34,7 +35,7 @@ class OngoingServiceScreen extends StatelessWidget {
     }
 
     if (notifier.ongoingJobs.isEmpty) {
-      return const Center(child: Text("No ongoing jobs."));
+      return Center(child: Text(context.locale.noOngoingJobs));
     }
 
     // ✅ Sort ongoing jobs by jobId descending (latest first)

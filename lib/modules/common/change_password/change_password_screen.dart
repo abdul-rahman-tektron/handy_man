@@ -2,6 +2,7 @@ import 'package:handy_man/modules/common/change_password/change_password_notifie
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/utils/enums.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/password_strength.dart';
 import 'package:handy_man/utils/helpers/validations.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
@@ -74,12 +75,12 @@ class ChangePasswordScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Change Password",
+          context.locale.changePassword,
           style: AppFonts.text24.regular.style,
         ),
         10.verticalSpace,
         Text(
-          "For better security, use a mix of upper/lowercase letters, numbers, and special characters in your new password.",
+          context.locale.changePasswordDescription,
           style: AppFonts.text14.regular.style,),
       ],
     );
@@ -91,7 +92,7 @@ class ChangePasswordScreen extends StatelessWidget {
       ) {
     return CustomTextField(
       controller: changePasswordNotifier.userIdController,
-      fieldName: "User Id",
+      fieldName: context.locale.common_user_id,
       isSmallFieldFont: true,
       isEnable: false,
       validator: (value) => Validations.validateUserID(context, value),
@@ -104,7 +105,7 @@ class ChangePasswordScreen extends StatelessWidget {
       ) {
     return CustomTextField(
       controller: changePasswordNotifier.currentPasswordController,
-      fieldName: "Current Password",
+      fieldName: context.locale.currentPassword,
       isSmallFieldFont: true,
       isPassword: true,
       validator: (value) => Validations.validatePassword(context, value),
@@ -117,7 +118,7 @@ class ChangePasswordScreen extends StatelessWidget {
       ) {
     return CustomTextField(
       controller: changePasswordNotifier.newPasswordController,
-      fieldName: "New Password",
+      fieldName: context.locale.newPassword,
       isSmallFieldFont: true,
       isPassword: true,
       validator: (value) => Validations.validatePassword(context, value),
@@ -130,7 +131,7 @@ class ChangePasswordScreen extends StatelessWidget {
       ) {
     return CustomTextField(
       controller: changePasswordNotifier.confirmPasswordController,
-      fieldName: "Confirm Password",
+      fieldName: context.locale.confirmPassword,
       isSmallFieldFont: true,
       isPassword: true,
       validator: (value) =>
@@ -149,7 +150,7 @@ class ChangePasswordScreen extends StatelessWidget {
       onPressed: () => changePasswordNotifier.saveButtonFunctionality(context),
       height: 45,
       isLoading: changePasswordNotifier.loadingState == LoadingState.busy,
-      text: "Save",
+      text: context.locale.common_save,
     );
   }
 }

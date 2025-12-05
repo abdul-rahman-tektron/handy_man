@@ -1,6 +1,7 @@
 import 'package:handy_man/core/model/customer/job/ongoing_jobs_response.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/styles.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/common_utils.dart';
 import 'package:handy_man/utils/widgets/custom_linear_progress_indicator.dart';
 import 'package:flutter/material.dart';
@@ -21,11 +22,11 @@ class InProgressServiceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildServiceId(),
+          _buildServiceId(context),
           10.verticalSpace,
           _buildTechnicianDetails(),
           if(service.status == AppStatus.holdTheJob.name) 10.verticalSpace,
-          if(service.status == AppStatus.holdTheJob.name) _holdJobNotes(),
+          if(service.status == AppStatus.holdTheJob.name) _holdJobNotes(context),
           20.verticalSpace,
           _buildProgressBar(),
         ],
@@ -33,14 +34,14 @@ class InProgressServiceCard extends StatelessWidget {
     );
   }
 
-  Widget _buildServiceId() {
+  Widget _buildServiceId(BuildContext context) {
     return Row(
       children: [
         Expanded(child: Text(service.serviceName ?? "", style: AppFonts.text16.bold.style)),
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: "#${service.jobId ?? 'N/A'}", style: AppFonts.text14.regular.style),
+              TextSpan(text: "#${service.jobId ?? context.locale.common_na}", style: AppFonts.text14.regular.style),
             ],
           ),
         ),
@@ -78,8 +79,8 @@ class InProgressServiceCard extends StatelessWidget {
     );
   }
 
-  Widget _holdJobNotes() {
-    return Text("Note: the Job is on hold because of some reason");
+  Widget _holdJobNotes(BuildContext context) {
+    return Text(context.locale.holdNote);
   }
 
   Widget _iconLabelRow({

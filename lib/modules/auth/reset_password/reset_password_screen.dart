@@ -1,6 +1,7 @@
 import 'package:handy_man/modules/auth/reset_password/reset_password_notifier.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/utils/enums.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/password_strength.dart';
 import 'package:handy_man/utils/helpers/validations.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
@@ -65,12 +66,12 @@ class ResetPasswordScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Reset Password",
+          context.locale.resetPassword,
           style: AppFonts.text24.regular.style,
         ),
         10.verticalSpace,
         Text(
-          "Enter and confirm your new password to complete the reset process.",
+          context.locale.resetPasswordDescription,
           style: AppFonts.text14.regular.style,
         ),
       ],
@@ -90,7 +91,7 @@ class ResetPasswordScreen extends StatelessWidget {
   Widget confirmPasswordTextField(BuildContext context, ResetPasswordNotifier notifier) {
     return CustomTextField(
       controller: notifier.confirmPasswordController,
-      fieldName: "Confirm Password",
+      fieldName: context.locale.confirmPassword,
       isSmallFieldFont: true,
       isPassword: true,
       validator: (value) => Validations.validateConfirmPassword(
@@ -106,7 +107,7 @@ class ResetPasswordScreen extends StatelessWidget {
       onPressed: () => notifier.savePassword(context),
       height: 45,
       isLoading: notifier.loadingState == LoadingState.busy,
-      text: "Save Password",
+      text: context.locale.savePassword,
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:handy_man/modules/customer/jobs/widgets/history/history_services
 import 'package:handy_man/res/fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:handy_man/utils/extensions.dart';
 
 class HistoryServicesWidget extends StatelessWidget {
   final List<CustomerHistoryListData> historyServices;
@@ -14,7 +15,7 @@ class HistoryServicesWidget extends StatelessWidget {
     if (historyServices.isEmpty) {
       return Center(
         child: Text(
-          "No previous jobs",
+          context.locale.noPreviousJobs,
           style: AppFonts.text14.medium.style,
         ),
       );

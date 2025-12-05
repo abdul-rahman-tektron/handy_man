@@ -1,6 +1,13 @@
+// settings_screen.dart
 import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
+import 'package:handy_man/core/generated_locales/l10n.dart';
 import 'package:handy_man/modules/common/settings/settings_notifier.dart';
+import 'package:handy_man/core/notifier/language_notifier.dart';
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/images.dart';
@@ -8,10 +15,6 @@ import 'package:handy_man/res/styles.dart';
 import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
 import 'package:handy_man/utils/widgets/custom_drawer.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:provider/provider.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -31,33 +34,40 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   _buildUserInfoHeader(context, settingsNotifier),
                   10.verticalSpace,
+
+                  /// Account group
                   _buildSettingsGroup(
                     [
-                      _tileData(LucideIcons.userRoundPen, "Edit Profile", 'edit-profile'),
-                      if(settingsNotifier.userData?.customerType == "V") _tileData(LucideIcons.cog, "Edit Services", 'edit-jobs'),
-                      _tileData(LucideIcons.lock, "Change Password", 'change-password'),
-                      _tileData(LucideIcons.trash, "Delete Account", 'delete-account', isDestructive: true),
+                      _tileData(LucideIcons.userRoundPen, context.locale.editProfile, 'edit-profile'),
+                      if (settingsNotifier.userData?.customerType == "V")
+                        _tileData(LucideIcons.cog, context.locale.editServices, 'edit-jobs'),
+                      _tileData(LucideIcons.lock, context.locale.changePassword, 'change-password'),
+                      _tileData(LucideIcons.trash, context.locale.deleteAccount, 'delete-account', isDestructive: true),
                     ],
                     context,
                     settingsNotifier,
                   ),
-                  //
+
+                  /// Preferences group
                   _buildSettingsGroup(
                     [
-                      // _tileData(LucideIcons.languages, "Change Language", 'change-language'),
-                      _tileData(LucideIcons.bell, "Notifications", 'notifications'),
+                      _tileData(LucideIcons.languages, context.locale.changeLanguage, 'change-language'),
+                      _tileData(LucideIcons.bell, context.locale.notifications, 'notifications'),
                     ],
                     context,
                     settingsNotifier,
                   ),
+
+                  /// About group
                   _buildSettingsGroup(
                     [
-                      _tileData(LucideIcons.info, "About", 'about-us'),
-                      _tileData(LucideIcons.globeLock, "Privacy Policy", 'privacy-policy'),
+                      _tileData(LucideIcons.info, context.locale.about, 'about-us'),
+                      _tileData(LucideIcons.globeLock, context.locale.privacyPolicy, 'privacy-policy'),
                     ],
                     context,
                     settingsNotifier,
                   ),
+
                   _buildLogoutButton(context, settingsNotifier),
                 ],
               ),
@@ -69,53 +79,54 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Widget _buildUserInfoHeader(BuildContext context, SettingsNotifier settingsNotifier) {
-    return Stack(
-      children: [
-        Container(
-          decoration: BoxDecoration(color: AppColors.backgroundSecondary),
-          child: Center(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                  height: 120.h,
-                  width: 120.h,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: settingsNotifier.userData?.image != null ? Image.memory(
-                        base64Decode(settingsNotifier.userData?.image ?? ""), fit: BoxFit.cover) : Image.asset(
-                      AppImages.userPlaceHolder,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: SizedBox(
-                    height: 120.h,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 25.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(settingsNotifier.userData?.name ?? "", style: AppFonts.text22.regular.style),
-                          5.verticalSpace,
-                          Text(settingsNotifier.userData?.email ?? "", style: AppFonts.text14.regular.style),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+    return Container(
+      decoration: BoxDecoration(color: AppColors.backgroundSecondary),
+      child: Center(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+              height: 120.h,
+              width: 120.h,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: settingsNotifier.userData?.image != null
+                    ? Image.memory(
+                  base64Decode(settingsNotifier.userData?.image ?? ""),
+                  fit: BoxFit.cover,
+                )
+                    : Image.asset(AppImages.userPlaceHolder, fit: BoxFit.cover),
+              ),
             ),
-          ),
+            Expanded(
+              child: SizedBox(
+                height: 120.h,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 25.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(settingsNotifier.userData?.name ?? "", style: AppFonts.text22.regular.style),
+                      5.verticalSpace,
+                      Text(settingsNotifier.userData?.email ?? "", style: AppFonts.text14.regular.style),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildSettingsGroup(List<_SettingsTileData> tiles, BuildContext context, SettingsNotifier notifier) {
+  Widget _buildSettingsGroup(
+      List<_SettingsTileData> tiles,
+      BuildContext context,
+      SettingsNotifier notifier,
+      ) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -124,62 +135,71 @@ class SettingsScreen extends StatelessWidget {
         children: tiles
             .map(
               (tile) => _buildSettingsTile(
-                context,
-                notifier,
-                tile.icon,
-                tile.title,
+            context,
+            notifier,
+            tile.icon,
+            tile.title,
+            tile.routeKey,
                 () => notifier.handleNavigation(context, tile.routeKey),
-                isDestructive: tile.isDestructive,
-              ),
-            )
+            isDestructive: tile.isDestructive,
+          ),
+        )
             .toList(),
       ),
     );
   }
 
   Widget _buildSettingsTile(
-    BuildContext context,
-    SettingsNotifier notifier,
-    IconData icon,
-    String title,
-    VoidCallback onTap, {
-    bool isDestructive = false,
-  }) {
+      BuildContext context,
+      SettingsNotifier notifier,
+      IconData icon,
+      String title,
+      String routeKey,
+      VoidCallback onTap, {
+        bool isDestructive = false,
+      }) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: isDestructive ? AppColors.error : AppColors.polylineColor, size: 20),
-      title: Text(title, style: AppFonts.text14.regular.style.copyWith(color: isDestructive ? AppColors.error : null)),
-      trailing: trailingWidget(context, notifier, title),
+      leading: Icon(
+        icon,
+        color: isDestructive ? AppColors.error : AppColors.polylineColor,
+        size: 20,
+      ),
+      title: Text(
+        title,
+        style: AppFonts.text14.regular.style.copyWith(color: isDestructive ? AppColors.error : null),
+      ),
+      trailing: _trailingWidget(context, notifier, routeKey),
       onTap: onTap,
     );
   }
 
-  Widget trailingWidget(BuildContext context, SettingsNotifier settingsNotifier, String title) {
-    if (title == "Change Language") {
-      return Text(
-        context.locale.switchLng,
-        style: FontResolver.resolve(context.locale.switchLng, AppFonts.text16.semiBold.style),
-      );
-    } else if (title == "Notifications") {
+  Widget _trailingWidget(BuildContext context, SettingsNotifier settingsNotifier, String routeKey) {
+    if (routeKey == 'change-language') {
+      final code = context.watch<LanguageNotifier>().locale.languageCode;
+      final label = switch (code) {
+        'ar' => 'العربية',
+        'es' => 'Español',
+        _ => 'English',
+      };
+      return Text(label, style: AppFonts.text16.semiBold.style);
+    } else if (routeKey == 'notifications') {
       return Transform.scale(
         scale: 0.9,
-        child: Switch(padding: EdgeInsets.zero,
-            activeColor: AppColors.primary,
-            thumbColor: WidgetStateProperty.all(AppColors.white),
-            trackColor:WidgetStateProperty.resolveWith((states) {
-              // When false, thumb color is red
-              if (!settingsNotifier.notificationSwitch) return AppColors.primary.withOpacity(0.3);
-
-              // When true, thumb color is green
-              return AppColors.primary;
-            }),
-            trackOutlineColor: WidgetStateProperty.all(AppColors.white),
-            value: settingsNotifier.notificationSwitch, onChanged: (bool value) {
-              settingsNotifier.toggleNotifications();
-            }),
+        child: Switch(
+          padding: EdgeInsets.zero,
+          activeColor: AppColors.primary,
+          thumbColor: WidgetStateProperty.all(AppColors.white),
+          trackColor: WidgetStateProperty.resolveWith((states) {
+            if (!settingsNotifier.notificationSwitch) return AppColors.primary.withOpacity(0.3);
+            return AppColors.primary;
+          }),
+          trackOutlineColor: WidgetStateProperty.all(AppColors.white),
+          value: settingsNotifier.notificationSwitch,
+          onChanged: (_) => settingsNotifier.toggleNotifications(),
+        ),
       );
     }
-
     return const Icon(Icons.arrow_forward_ios, size: 16);
   }
 
@@ -195,23 +215,8 @@ class SettingsScreen extends StatelessWidget {
           children: [
             Icon(LucideIcons.power, size: 25, color: AppColors.white),
             12.horizontalSpace,
-            Text("Logout", style: AppFonts.text18.medium.white.style),
+            Text(context.locale.common_logout, style: AppFonts.text18.medium.white.style),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBackButton(BuildContext context) {
-    return Align(
-      alignment: Alignment.topRight,
-      child: InkWell(
-        onTap: () => Navigator.pop(context),
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-          padding: const EdgeInsets.all(10),
-          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-          child: const Icon(LucideIcons.arrowLeft),
         ),
       ),
     );

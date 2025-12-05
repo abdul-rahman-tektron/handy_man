@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:handy_man/utils/extensions.dart';
 
 class NetworkErrorScreen extends StatelessWidget {
   final VoidCallback? onRetry;
@@ -9,7 +10,7 @@ class NetworkErrorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Network Error'),
+        title: Text(context.locale.networkErrorTitle),
       ),
       body: Center(
         child: Padding(
@@ -23,8 +24,8 @@ class NetworkErrorScreen extends StatelessWidget {
                 color: Colors.grey,
               ),
               const SizedBox(height: 16),
-              const Text(
-                'No internet connection.\nPlease check your connection and try again.',
+              Text(
+                context.locale.noInternetMessage,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16),
               ),
@@ -33,7 +34,7 @@ class NetworkErrorScreen extends StatelessWidget {
                 ElevatedButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(context.locale.retry),
                 ),
               ]
             ],

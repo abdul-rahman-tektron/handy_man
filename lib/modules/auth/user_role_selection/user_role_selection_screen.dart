@@ -8,7 +8,6 @@ import 'package:handy_man/utils/enums.dart';
 import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/screen_size.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -91,37 +90,15 @@ class UserRoleSelectionScreen extends StatelessWidget {
           20.verticalSpace,
           Wrap(
             alignment: WrapAlignment.center,
-            runAlignment: WrapAlignment.spaceBetween,
             spacing: 10,
-            runSpacing: 0,
             children: [
-              categoryWidget("Tenant", AppImages.tenant, () => userRoleSelectionNotifier.selectRoleAndNavigate(context, UserRole.tenant)),
-              categoryWidget("Owner", AppImages.owner, () => userRoleSelectionNotifier.selectRoleAndNavigate(context, UserRole.owner)),
-              categoryWidget("Vendor", AppImages.vendor, () => userRoleSelectionNotifier.selectRoleAndNavigate(context, UserRole.vendor)),
+              categoryWidget(context.locale.tenant, AppImages.tenant, () => userRoleSelectionNotifier.selectRoleAndNavigate(context, UserRole.tenant)),
+              categoryWidget(context.locale.owner, AppImages.owner, () => userRoleSelectionNotifier.selectRoleAndNavigate(context, UserRole.owner)),
+              categoryWidget(context.locale.vendor, AppImages.vendor, () => userRoleSelectionNotifier.selectRoleAndNavigate(context, UserRole.vendor)),
             ],
           ),
-          // CustomButton(
-          //   text: context.locale.tenant,
-          //   onPressed: () {
-          //     userRoleSelectionNotifier.selectRoleAndNavigate(context, UserRole.tenant);
-          //   },
-          // ),
-          // 20.verticalSpace,
-          // CustomButton(
-          //   text: context.locale.owner,
-          //   onPressed: () {
-          //     userRoleSelectionNotifier.selectRoleAndNavigate(context, UserRole.owner);
-          //   },
-          // ),
-          // 20.verticalSpace,
-          // CustomButton(
-          //   text: context.locale.vendor,
-          //   onPressed: () {
-          //     userRoleSelectionNotifier.selectRoleAndNavigate(context, UserRole.vendor);
-          //   },
-          // ),
           20.verticalSpace,
-          // languageWidget(context),
+          languageWidget(context),
         ],
       ),
     );
@@ -129,7 +106,35 @@ class UserRoleSelectionScreen extends StatelessWidget {
 
   Widget languageWidget(BuildContext context) {
     final langNotifier = context.watch<LanguageNotifier>();
-    final currentLang = langNotifier.locale.languageCode; // 'en' or 'ar'
+    final currentLang = langNotifier.locale.languageCode; // 'en', 'ar', 'es'
+
+    Widget chip({
+      required String code,
+      required String label,
+    }) {
+      final isSelected = currentLang == code;
+      return ChoiceChip(
+        label: Text(
+          label,
+          style: AppFonts.text14.regular.style.copyWith(
+            color: isSelected ? AppColors.white : AppColors.secondary,
+          ),
+        ),
+        selected: isSelected,
+        checkmarkColor: AppColors.white,
+        selectedColor: AppColors.secondary,
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: AppColors.secondary),
+        ),
+        onSelected: (selected) async {
+          if (selected && !isSelected) {
+            await langNotifier.setLocale(code); // requires setLocale(String) in LanguageNotifier
+          }
+        },
+      );
+    }
 
     return Column(
       children: [
@@ -142,44 +147,9 @@ class UserRoleSelectionScreen extends StatelessWidget {
         Wrap(
           spacing: 10,
           children: [
-            ChoiceChip(
-              label: Text(
-                "English",
-                style: AppFonts.text14.regular.style.copyWith(
-                  color: currentLang == 'en' ? Colors.white : AppColors.secondary,
-                ),
-              ),
-              selected: currentLang == 'en',
-              checkmarkColor: AppColors.white,
-              selectedColor: AppColors.secondary, // Fill with secondary when selected
-              backgroundColor: Colors.white, // Unselected background
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-                side: BorderSide(color: AppColors.secondary),
-              ),
-              onSelected: (selected) {
-                if (selected && currentLang != 'en') langNotifier.switchLanguage();
-              },
-            ),
-            ChoiceChip(
-              label: Text(
-                "العربية",
-                style: FontResolver.resolve("العربية", AppFonts.text14.regular.style.copyWith(
-                  color: currentLang == 'ar' ? Colors.white : AppColors.secondary,
-                ),),
-              ),
-              selected: currentLang == 'ar',
-              selectedColor: AppColors.secondary,
-              backgroundColor: Colors.white,
-              checkmarkColor: AppColors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-                side: BorderSide(color: AppColors.secondary),
-              ),
-              onSelected: (selected) {
-                if (selected && currentLang != 'ar') langNotifier.switchLanguage();
-              },
-            ),
+            chip(code: 'en', label: 'English'),
+            chip(code: 'ar', label: 'العربية'),
+            chip(code: 'es', label: 'Español'),
           ],
         ),
       ],
@@ -190,26 +160,23 @@ class UserRoleSelectionScreen extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
+        height: 120,
+        width: 120,
+        padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
           color: AppColors.white,
-          shape: BoxShape.circle,
           border: Border.all(color: AppColors.primary),
-          boxShadow: const [
-            BoxShadow(color: Colors.black12, blurRadius: 7),
-          ],
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 7)],
         ),
-        padding: EdgeInsets.all(30),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(100),
-          child: Column(
-            children: [
-              10.verticalSpace,
-              Image.asset(images, height: 60, width: 60,),
-              10.verticalSpace,
-              Text(title),
-              10.verticalSpace,
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(images, height: 60, width: 60),
+            10.verticalSpace,
+            Text(title, style: AppFonts.text14.regular.style),
+          ],
         ),
       ),
     );

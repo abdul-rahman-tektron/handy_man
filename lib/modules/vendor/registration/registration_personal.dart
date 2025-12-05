@@ -111,31 +111,31 @@ class VendorRegistrationPersonalScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text("Create Your Account", style: AppFonts.text24.semiBold.style),
+          Text(context.locale.registration_create_account_title, style: AppFonts.text24.semiBold.style),
           5.verticalSpace,
           Text(
-            "One account, endless possibilities.",
+            context.locale.registration_create_account_subtitle,
             textAlign: TextAlign.center,
             style: AppFonts.text16.regular.style,
           ),
           20.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.nameController,
-            fieldName: context.locale.fullName,
+            fieldName: context.locale.common_full_name,
             showAsterisk: true,
             validator: (value) => Validations.validateName(context, value),
           ),
           15.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.emailController,
-            fieldName: context.locale.email,
+            fieldName: context.locale.common_email,
             showAsterisk: true,
             validator: (value) => Validations.validateEmail(context, value),
           ),
           15.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.userIdController,
-            fieldName: "User ID",
+            fieldName: context.locale.common_user_id,
             showAsterisk: true,
             validator: (value) => Validations.validateUserID(context, value),
           ),
@@ -158,14 +158,14 @@ class VendorRegistrationPersonalScreen extends StatelessWidget {
           15.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.passwordController,
-            fieldName: context.locale.password,
+            fieldName: context.locale.common_password,
             showAsterisk: true,
             isPassword: true,
             validator: (value) => Validations.validatePassword(context, value),
           ),
           40.verticalSpace,
           CustomButton(
-            text: context.locale.next,
+            text: context.locale.common_next,
             onPressed: () {
               // Implement validation method in RegistrationNotifier if needed
               if (personalKey.currentState!.validate()) {
@@ -183,11 +183,11 @@ class VendorRegistrationPersonalScreen extends StatelessWidget {
   Widget _alreadyHaveAnAccount(BuildContext context) {
     return Text.rich(
       TextSpan(
-        text: "Already have an account? ",
+        text: context.locale.vendor_bank_already_account,
         style: AppFonts.text16.regular.black.style,
         children: [
           TextSpan(
-            text: "Sign in",
+            text: context.locale.vendor_bank_already_account,
             style: AppFonts.text16.semiBold.black.style,
             recognizer: TapGestureRecognizer()
               ..onTap = () {

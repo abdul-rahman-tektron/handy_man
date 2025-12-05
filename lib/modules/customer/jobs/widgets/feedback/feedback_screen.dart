@@ -1,5 +1,6 @@
 import 'package:handy_man/modules/customer/jobs/widgets/feedback/feedback_notifier.dart';
 import 'package:handy_man/res/fonts.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
 import 'package:handy_man/utils/widgets/custom_drawer.dart';
@@ -32,7 +33,7 @@ class FeedbackScreen extends StatelessWidget {
       persistentFooterButtons: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 2.h),
-          child: CustomButton(text: "Submit", onPressed: () {
+          child: CustomButton(text: context.locale.submit, onPressed: () {
             feedbackNotifier.apiUpdateCustomerJobCompletion(
               context,
               feedbackNotifier,
@@ -45,12 +46,12 @@ class FeedbackScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            buildPaymentSuccessCard(),
+            buildPaymentSuccessCard(context),
             15.verticalSpace,
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 25.w,),
               child: Text(
-                "Thank you for using our service!",
+                context.locale.thankYouForUsingService,
                 textAlign: TextAlign.center,
                 style: AppFonts.text16.bold.style,
               ),
@@ -59,7 +60,7 @@ class FeedbackScreen extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 25.w,),
               child: Text(
-                "We value your feedback—please share your experience to help us improve in the future.",
+                context.locale.feedbackPrompt,
                 textAlign: TextAlign.center,
                 style: AppFonts.text14.regular.style,
               ),
@@ -68,7 +69,8 @@ class FeedbackScreen extends StatelessWidget {
             10.verticalSpace,
             // Service Feedback
             buildFeedbackWidget(
-              title: "Feedback",
+              context,
+              title: context.locale.feedback,
               rating: feedbackNotifier.serviceRating,
               controller: feedbackNotifier.serviceCommentController,
               onEmojiTap: (index) {
@@ -94,7 +96,7 @@ class FeedbackScreen extends StatelessWidget {
     );
   }
 
-  Widget buildPaymentSuccessCard() {
+  Widget buildPaymentSuccessCard(BuildContext context) {
     return Center(
       child: Stack(
         alignment: Alignment.center,
@@ -121,7 +123,7 @@ class FeedbackScreen extends StatelessWidget {
                     Icon(LucideIcons.creditCard, color: Colors.white, size: 28),
                     SizedBox(width: 10),
                     Text(
-                      "Payment Successful",
+                      context.locale.paymentSuccessful,
                       style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -169,7 +171,9 @@ class FeedbackScreen extends StatelessWidget {
     );
   }
 
-  Widget buildFeedbackWidget({
+  Widget buildFeedbackWidget(
+      BuildContext context,
+      {
     required String title,
     required double rating,
     required Function(int) onEmojiTap,
@@ -213,10 +217,10 @@ class FeedbackScreen extends StatelessWidget {
           // SizedBox(height: 12.h),
           CustomTextField(
             controller: controller,
-            fieldName: "Feedback",
+            fieldName: context.locale.feedback,
             titleVisibility: false,
             isMaxLines: true,
-            hintText: "Add Feedback",
+            hintText: context.locale.addFeedback,
           ),
           20.verticalSpace,
           Center(

@@ -1,5 +1,6 @@
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/images.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/router/routes.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
@@ -26,13 +27,13 @@ class BookingConfirmationScreen extends StatelessWidget {
               children: [
                 _buildAnimation(),
                 20.verticalSpace,
-                _buildThankYouMessage(),
+                _buildThankYouMessage(context),
                 15.verticalSpace,
-                _buildDeliveryMessage(),
+                _buildDeliveryMessage(context),
                 15.verticalSpace,
-                _buildServiceIdBox(bookingId),
+                _buildServiceIdBox(context, bookingId),
                 15.verticalSpace,
-                _buildInfoText(),
+                _buildInfoText(context),
                 50.verticalSpace,
                 _buildViewVendorsButton(context),
               ],
@@ -49,15 +50,15 @@ class BookingConfirmationScreen extends StatelessWidget {
   }
 
   /// "Thank You!" Heading
-  Widget _buildThankYouMessage() {
+  Widget _buildThankYouMessage(BuildContext context) {
     return Text(
-      'Thank You for Booking!',
+      context.locale.thankYouForBooking,
       style: AppFonts.text24.semiBold.style,
     );
   }
 
   /// Service request confirmation message
-  Widget _buildDeliveryMessage() {
+  Widget _buildDeliveryMessage(BuildContext context) {
     return Text.rich(
       TextSpan(
         text: 'Estimated service time by ',
@@ -74,7 +75,7 @@ class BookingConfirmationScreen extends StatelessWidget {
   }
 
   /// Service ID Display Box
-  Widget _buildServiceIdBox(String id) {
+  Widget _buildServiceIdBox(BuildContext context, String id) {
     return Container(
       padding: const EdgeInsets.all(12),
       margin: const EdgeInsets.symmetric(vertical: 10),
@@ -86,7 +87,7 @@ class BookingConfirmationScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('Booking ID: ', style: AppFonts.text16.regular.style,),
+          Text(context.locale.bookingIdColon, style: AppFonts.text16.regular.style,),
           Text(
             id,
             style: AppFonts.text16.semiBold.blue.style,
@@ -97,11 +98,11 @@ class BookingConfirmationScreen extends StatelessWidget {
   }
 
   /// Additional Info Text
-  Widget _buildInfoText() {
+  Widget _buildInfoText(BuildContext context) {
     return Column(
       children: [
         Text(
-          'You will receive an email at ',
+          context.locale.youWillReceiveEmailAt,
           style: AppFonts.text16.regular.style,
           textAlign: TextAlign.center,
         ),
@@ -112,7 +113,7 @@ class BookingConfirmationScreen extends StatelessWidget {
         ),
         15.verticalSpace,
         Text(
-          'To change or cancel booking go to Booking History',
+          context.locale.changeOrCancelGoToHistory,
           style: AppFonts.text16.regular.style,
           textAlign: TextAlign.center,
         ),

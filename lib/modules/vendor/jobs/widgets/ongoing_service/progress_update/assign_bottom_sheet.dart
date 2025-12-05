@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/dashed_border_container.dart';
 import 'package:handy_man/utils/helpers/toast_helper.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
@@ -29,6 +30,7 @@ class _AssignBottomSheetState extends State<AssignBottomSheet> {
   TextEditingController phoneController = TextEditingController();
   TextEditingController emiratesIdController = TextEditingController();
   File? emiratesIdFile;
+  File? photoFile;
 
   @override
   void dispose() {
@@ -55,13 +57,15 @@ class _AssignBottomSheetState extends State<AssignBottomSheet> {
             Text("Enter an employee to assign", style: AppFonts.text18.bold.style),
             20.verticalSpace,
             _employeeInfoField(),
+            15.verticalSpace,
+            _uploadPhotoButton(context),
             if (widget.showEmiratesId) ...[ // <-- Conditional visibility
               15.verticalSpace,
               _uploadEmiratesIdButton(context),
             ],
             30.verticalSpace,
             CustomButton(
-              text: "Add Employee",
+              text: context.locale.site_visit_add_employee,
               onPressed: () {
                 if (nameController.text.trim().isNotEmpty && phoneController.text.trim().isNotEmpty) {
                   widget.onAdd(
@@ -96,6 +100,7 @@ class _AssignBottomSheetState extends State<AssignBottomSheet> {
           fieldName: "Employee Mobile Number",
           keyboardType: TextInputType.phone,
         ),
+        15.verticalSpace,
         if (widget.showEmiratesId) ...[ // <-- Conditional visibility
           15.verticalSpace,
           CustomTextField(
@@ -107,6 +112,52 @@ class _AssignBottomSheetState extends State<AssignBottomSheet> {
       ],
     );
   }
+
+  Widget _uploadPhotoButton(BuildContext context) {
+    if (photoFile != null) {
+      return Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.file(photoFile!, height: 100, width: 100, fit: BoxFit.fill),
+          ),
+          TextButton(
+            onPressed: () => setState(() => photoFile = null),
+            child: Text(
+              "Remove Photo",
+              style: AppFonts.text14.regular.red.style,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return GestureDetector(
+      onTap: () {
+        showImageSourceDialog(
+          context,
+              (file) => setState(() => photoFile = file),
+        );
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        foregroundDecoration: DashedBorder(),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(LucideIcons.upload, size: 20, color: AppColors.primary),
+            10.horizontalSpace,
+           Text("Upload Photo", style: AppFonts.text14.semiBold.style),
+          ],
+        ),
+      ),
+    );
+  }
+
 
   Widget _uploadEmiratesIdButton(BuildContext context) {
     if (emiratesIdFile != null) {

@@ -128,7 +128,7 @@ class Validations {
 
   static String? validateName(BuildContext context, String? value) {
     if (value == null || value.trim().isEmpty) {
-      return context.locale.fullName;
+      return context.locale.common_full_name;
     }
     return null;
   }

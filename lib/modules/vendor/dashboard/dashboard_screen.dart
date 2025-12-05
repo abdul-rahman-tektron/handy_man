@@ -40,12 +40,12 @@ class VendorDashboardScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildLicenseStatusCard(notifier),
+              _buildLicenseStatusCard(context, notifier),
               25.verticalSpace,
               Row(
                 children: [
                   Expanded(
-                    child: Text("Quick Stats", style: AppFonts.text16.semiBold.style.copyWith(
+                    child: Text(context.locale.vendor_dashboard_quick_stats, style: AppFonts.text16.semiBold.style.copyWith(
                       fontSize: ScreenSize.width < 380 ? 14 : 16,
                     ),),
                   ),
@@ -60,7 +60,7 @@ class VendorDashboardScreen extends StatelessWidget {
               // 15.verticalSpace,
               // ratingWidget(notifier),
               25.verticalSpace,
-              Text("Quick Actions", style: AppFonts.text16.semiBold.style.copyWith(
+              Text(context.locale.vendor_dashboard_quick_actions, style: AppFonts.text16.semiBold.style.copyWith(
                 fontSize: ScreenSize.width < 380 ? 14 : 16,
               ),),
               10.verticalSpace,
@@ -76,7 +76,7 @@ class VendorDashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLicenseStatusCard(VendorDashboardNotifier notifier) {
+  Widget _buildLicenseStatusCard(BuildContext context, VendorDashboardNotifier notifier) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -89,21 +89,26 @@ class VendorDashboardScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Trade License Status", style: AppFonts.text16.semiBold.style.copyWith(
+          Text(context.locale.vendor_dashboard_trade_license_status, style: AppFonts.text16.semiBold.style.copyWith(
             fontSize: ScreenSize.width < 380 ? 14 : 16,
           ),),
           10.verticalSpace,
-          _buildKeyValueRow("License ID", notifier.documentData?.documentNumber ?? ""),
+          _buildKeyValueRow(context.locale.vendor_dashboard_license_id, notifier.documentData?.documentNumber ?? ""),
           5.verticalSpace,
           _buildKeyValueRow(
-            "Expiry Date",
+            context.locale.vendor_dashboard_expiry_date,
             notifier.documentData?.documentExpiryDate?.formatDate() ?? "",
           ),
           5.verticalSpace,
           _buildKeyValueRow(
-            "Status",
-            notifier.documentData?.active ?? false ? "Active" : "Inactive",
-            valueColor: notifier.documentData?.active ?? false ? Colors.green : Colors.red,
+            context.locale.vendor_dashboard_status,
+            notifier.documentData?.documentExpiryDate != null &&
+                notifier.documentData!.documentExpiryDate!.isAfter(DateTime.now())
+                ? context.locale.vendor_dashboard_status_active
+                : context.locale.vendor_dashboard_status_inactive,
+            valueColor: notifier.documentData?.documentExpiryDate != null &&
+                notifier.documentData!.documentExpiryDate!.isAfter(DateTime.now())
+                ? Colors.green : Colors.red,
           ),
         ],
       ),
@@ -408,7 +413,7 @@ class VendorDashboardScreen extends StatelessWidget {
                         SizedBox(width: 10),
                         Flexible(
                           child: Text(
-                            "Accepted",
+                            context.locale.vendor_dashboard_pie_accepted,
                             style: AppFonts.text14.regular.style.copyWith(
                               fontSize: ScreenSize.width < 380 ? 12 : 14,
                             ),
@@ -431,7 +436,7 @@ class VendorDashboardScreen extends StatelessWidget {
                         SizedBox(width: 10),
                         Flexible(
                           child: Text(
-                            "Rejected",
+                            context.locale.vendor_dashboard_pie_rejected,
                             style: AppFonts.text14.regular.style.copyWith(
                               fontSize: ScreenSize.width < 380 ? 12 : 14,
                             ),

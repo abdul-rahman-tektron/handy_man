@@ -2,6 +2,7 @@ import 'package:handy_man/core/model/customer/map/map_data.dart';
 import 'package:handy_man/modules/common/location/location_notifier.dart';
 import 'package:handy_man/res/api_constants.dart';
 import 'package:handy_man/res/fonts.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,7 +21,7 @@ class SelectLocationMap extends StatelessWidget {
       child: Consumer<LocationPickerNotifier>(
         builder: (context, locationNotifier, _) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Select Location')),
+            appBar: AppBar(title: Text(context.locale.selectLocation)),
             body: Stack(
               children: [
                 GoogleMap(
@@ -39,7 +40,7 @@ class SelectLocationMap extends StatelessWidget {
                   onTap: (pos) {
                     locationNotifier.setPlaceDetails(
                       position: pos,
-                      placeName: "Custom Location",
+                      placeName: context.locale.customLocation,
                     );
                   },
                   onMapCreated: locationNotifier.setMapController,
@@ -62,7 +63,7 @@ class SelectLocationMap extends StatelessWidget {
                       placeType: PlaceType.address,
                       formSubmitCallback: () {},
                       inputDecoration: InputDecoration(
-                        hintText: "Search your address",
+                        hintText: context.locale.searchYourAddress,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8.r),
                           borderSide: BorderSide.none,
@@ -131,22 +132,22 @@ class SelectLocationMap extends StatelessWidget {
                           ),
                           SizedBox(height: 8.h),
                           Text(
-                            "Lat: ${locationNotifier.selectedPosition!.latitude.toStringAsFixed(6)}",
+                            "${context.locale.latShort} ${locationNotifier.selectedPosition!.latitude.toStringAsFixed(6)}",
                             style: AppFonts.text14.regular.style,
                           ),
                           Text(
-                            "Lng: ${locationNotifier.selectedPosition!.longitude.toStringAsFixed(6)}",
+                            "${context.locale.lngShort} ${locationNotifier.selectedPosition!.longitude.toStringAsFixed(6)}",
                             style: AppFonts.text14.regular.style,
                           ),
                           if (locationNotifier.building?.isNotEmpty ?? false)
-                            Text("Building: ${locationNotifier.building}"),
+                            Text("${context.locale.buildingColon} ${locationNotifier.building}"),
                           if (locationNotifier.block?.isNotEmpty ?? false)
-                            Text("Block: ${locationNotifier.block}"),
+                            Text("${context.locale.blockColon} ${locationNotifier.block}"),
                           if (locationNotifier.community?.isNotEmpty ?? false)
-                            Text("Community: ${locationNotifier.community}"),
+                            Text("${context.locale.communityColon} ${locationNotifier.community}"),
                           SizedBox(height: 12.h),
                           CustomButton(
-                            text: "Select This Location",
+                            text: context.locale.selectThisLocation,
                             onPressed: () {
                               Navigator.pop(
                                 context,

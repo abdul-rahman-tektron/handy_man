@@ -1,5 +1,6 @@
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/images.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/router/routes.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
@@ -28,13 +29,13 @@ class JobRequestConfirmationScreen extends StatelessWidget {
                 children: [
                   _buildAnimation(),
                   25.verticalSpace,
-                  _buildThankYouMessage(),
+                  _buildThankYouMessage(context),
                   10.verticalSpace,
-                  _buildSuccessMessage(),
+                  _buildSuccessMessage(context),
                   15.verticalSpace,
-                  _buildServiceIdBox(serviceId),
+                  _buildServiceIdBox(context, serviceId),
                   15.verticalSpace,
-                  _buildInfoText(),
+                  _buildInfoText(context),
                   50.verticalSpace,
                   _buildViewVendorsButton(context),
                 ],
@@ -52,21 +53,21 @@ class JobRequestConfirmationScreen extends StatelessWidget {
   }
 
   /// "Thank You!" Heading
-  Widget _buildThankYouMessage() {
-    return Text('Request sent successfully', style: AppFonts.text24.semiBold.style);
+  Widget _buildThankYouMessage(BuildContext context) {
+    return Text(context.locale.requestSentSuccessfully, style: AppFonts.text24.semiBold.style);
   }
 
   /// Service request confirmation message
-  Widget _buildSuccessMessage() {
+  Widget _buildSuccessMessage(BuildContext context) {
     return Text(
-      'Your Job request has been submitted to the selected vendors.',
+      context.locale.jobRequestSubmittedToVendors,
       style: AppFonts.text16.regular.style,
       textAlign: TextAlign.center,
     );
   }
 
   /// Service ID Display Box
-  Widget _buildServiceIdBox(String id) {
+  Widget _buildServiceIdBox(BuildContext context, String id) {
     return Container(
       padding: const EdgeInsets.all(12),
       margin: const EdgeInsets.symmetric(vertical: 10),
@@ -78,7 +79,7 @@ class JobRequestConfirmationScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('Request ID: ', style: AppFonts.text16.regular.style),
+          Text(context.locale.requestIdColon, style: AppFonts.text16.regular.style),
           Text(id, style: AppFonts.text16.semiBold.blue.style),
         ],
       ),
@@ -86,33 +87,23 @@ class JobRequestConfirmationScreen extends StatelessWidget {
   }
 
   /// Additional Info Text
-  Widget _buildInfoText() {
+  Widget _buildInfoText(BuildContext context) {
     return Column(
       children: [
         Text(
-          'We are now collecting the best quotations for your request. This may take a short while.',
+          context.locale.collectingBestQuotations,
           style: AppFonts.text16.regular.style,
           textAlign: TextAlign.center,
         ),
         15.verticalSpace,
         Text(
-          'You will be notified as soon as vendors respond.',
+          context.locale.vendorsWillNotify,
           style: AppFonts.text16.regular.style,
           textAlign: TextAlign.center,
         ),
         25.verticalSpace,
-        Text.rich(
-          TextSpan(
-            text: 'You can monitor the progress anytime from the ',
+        Text(context.locale.monitorProgressFromSection("Dashboard"),
             style: AppFonts.text16.regular.style,
-            children: [
-              TextSpan(
-                text: 'Dashboard',
-                style: AppFonts.text16.bold.red.style,
-              ),
-              const TextSpan(text: ' section.'),
-            ],
-          ),
           textAlign: TextAlign.center,
         )
       ],
@@ -126,7 +117,7 @@ class JobRequestConfirmationScreen extends StatelessWidget {
 
         Navigator.pushNamedAndRemoveUntil(context, AppRoutes.customerBottomBar, (route) => false, arguments: {'currentIndex': 0},);
       },
-      text: 'Back To Dashboard',
+      text: context.locale.backToDashboard,
     );
   }
 }

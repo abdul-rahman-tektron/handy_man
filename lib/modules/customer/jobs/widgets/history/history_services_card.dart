@@ -102,7 +102,7 @@ class HistoryServiceCard extends StatelessWidget {
       children: [
         Expanded(
           child: CustomButton(
-            text: "View Details",
+            text: context.locale.history_card_view_details,
             height: 35,
             onPressed: () {
               Navigator.pushNamed(
@@ -121,7 +121,7 @@ class HistoryServiceCard extends StatelessWidget {
         10.horizontalSpace,
         Expanded(
           child: CustomButton(
-            text: "Book Again",
+            text: context.locale.history_card_book_again,
             height: 35,
             backgroundColor: AppColors.white,
             borderColor: AppColors.primary,

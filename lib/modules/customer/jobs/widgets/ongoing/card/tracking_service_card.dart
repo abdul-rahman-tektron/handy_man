@@ -29,7 +29,7 @@ class TrackingServiceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildJobId(),
+          _buildJobId(context),
           SizedBox(height: 15.h),
           _buildTrackingRow(context, arrival),
           SizedBox(height: 15.h),
@@ -39,14 +39,14 @@ class TrackingServiceCard extends StatelessWidget {
     );
   }
 
-  Widget _buildJobId() {
+  Widget _buildJobId(BuildContext context) {
     return Row(
       children: [
         Expanded(child: Text(job.serviceName ?? "", style: AppFonts.text16.bold.style)),
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: "#${job.jobId ?? 'N/A'}", style: AppFonts.text14.regular.style),
+              TextSpan(text: "#${job.jobId ?? context.locale.common_na}", style: AppFonts.text14.regular.style),
             ],
           ),
         ),
@@ -61,7 +61,7 @@ class TrackingServiceCard extends StatelessWidget {
         Expanded(
           child: Row(
             children: [
-              _buildArrivalText(arrival),
+              _buildArrivalText(context, arrival),
             ],
           ),
         ),
@@ -100,11 +100,11 @@ class TrackingServiceCard extends StatelessWidget {
     );
   }
 
-  Widget _buildArrivalText(String arrival) {
+  Widget _buildArrivalText(BuildContext context, String arrival) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text("Estimated Arrival:", style: AppFonts.text14.regular.style),
+        Text(context.locale.estimatedArrivalLabel, style: AppFonts.text14.regular.style),
         SizedBox(height: 4.h),
         Text(arrival, style: AppFonts.text14.regular.style),
       ],

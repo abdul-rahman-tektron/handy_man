@@ -6,7 +6,7 @@ class PrivacyPolicyNotifier extends BaseChangeNotifier {
       "title": "Privacy Policy",
       "content": [
         "Effective Date: 15 September 2025",
-        "HandyMan (“we,” “our,” or “us”) values your privacy. This Privacy Policy explains how we collect, use, disclose, and protect your personal information when you use our mobile application and related jobs (the “App”). By using our App, you agree to the practices described in this Privacy Policy."
+        "Xception (“we,” “our,” or “us”) values your privacy. This Privacy Policy explains how we collect, use, disclose, and protect your personal information when you use our mobile application and related jobs (the “App”). By using our App, you agree to the practices described in this Privacy Policy."
       ],
     },
     {
@@ -44,7 +44,7 @@ class PrivacyPolicyNotifier extends BaseChangeNotifier {
         "We do not sell your personal data.",
         "We may share your data with:",
         "• Third-party service providers: Firebase (push notifications & analytics)",
-        "• PayTabs (for payment processing if added later)",
+        "• Stripe (for payment processing if added later)",
         "• Government authorities if required by law or for legal compliance"
       ],
     },

@@ -2,6 +2,7 @@ import 'package:handy_man/modules/common/delete_account/delete_account_notifier.
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/utils/enums.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/toast_helper.dart';
 import 'package:handy_man/utils/helpers/validations.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
@@ -61,17 +62,17 @@ class DeleteAccountScreen extends StatelessWidget {
 
     return [
       Text(
-        "Delete Account",
+        context.locale.deleteAccount,
         style: AppFonts.text24.regular.style,
       ),
       15.verticalSpace,
       Text(
-        "You're about to delete your account and all associated data.",
+        context.locale.deleteAccountWarning,
         style: AppFonts.text16.regular.style,
       ),
       10.verticalSpace,
       Text(
-        "This action is irreversible and will remove your profile, history, and preferences permanently.",
+        context.locale.deleteAccountIrreversible,
         style: AppFonts.text16.regular.style,
       ),
       10.verticalSpace,
@@ -79,7 +80,7 @@ class DeleteAccountScreen extends StatelessWidget {
         TextSpan(
           children: [
             TextSpan(
-              text: "Please confirm by typing ",
+              text: "${context.locale.deleteAccountConfirmText} ",
               style: AppFonts.text16.regular.style,
             ),
             TextSpan(
@@ -87,7 +88,7 @@ class DeleteAccountScreen extends StatelessWidget {
               style: AppFonts.text16.regular.red.style,
             ),
             TextSpan(
-              text: " below.",
+              text: " ${context.locale.common_back}",
               style: AppFonts.text16.regular.style,
             ),
           ],
@@ -103,7 +104,7 @@ class DeleteAccountScreen extends StatelessWidget {
   ) {
     return CustomTextField(
       controller: deleteAccountNotifier.emailAddressController,
-      fieldName: "Email Address",
+      fieldName: context.locale.emailAddress,
       isSmallFieldFont: true,
       validator: (value) => Validations.validateEmail(context, value),
     );
@@ -116,7 +117,7 @@ class DeleteAccountScreen extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         CustomButton(
-            text: "Delete Account",
+            text: context.locale.deleteAccount,
             fullWidth: false,
             height: 45,
             backgroundColor: AppColors.error,
@@ -130,7 +131,7 @@ class DeleteAccountScreen extends StatelessWidget {
 
               if (enteredEmail != userEmail) {
                 ToastHelper.showError(
-                  "Incorrect Email Format",
+                  context.locale.incorrectEmailFormat,
                 );
                 return;
               }
@@ -139,7 +140,7 @@ class DeleteAccountScreen extends StatelessWidget {
             },
         ),
         10.horizontalSpace,
-        CustomButton(text: "Cancel",
+        CustomButton(text: context.locale.common_cancel,
           backgroundColor: Colors.white,
           borderColor: AppColors.primary,
           textStyle: AppFonts.text14.regular.style,

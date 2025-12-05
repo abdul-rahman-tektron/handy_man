@@ -5,6 +5,7 @@ import 'package:handy_man/modules/vendor/onboard/vendor_onboard_notifier.dart';
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/styles.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/dashed_border_container.dart';
 import 'package:handy_man/utils/helpers/loader.dart';
 import 'package:handy_man/utils/helpers/toast_helper.dart';
@@ -44,14 +45,14 @@ class VendorOnboardScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(context),
             const SizedBox(height: 20),
             _buildServiceChips(vendorOnboardNotifier),
             const SizedBox(height: 20),
             if (vendorOnboardNotifier.selectedService != null)
-              _buildServiceDetails(vendorOnboardNotifier.selectedService!, vendorOnboardNotifier),
+              _buildServiceDetails(context, vendorOnboardNotifier.selectedService!, vendorOnboardNotifier),
             if (!(isEdit ?? true)) const SizedBox(height: 20),
-            if (!(isEdit ?? true)) _buildLogoUpload(vendorOnboardNotifier),
+            if (!(isEdit ?? true)) _buildLogoUpload(context, vendorOnboardNotifier),
             if (!(isEdit ?? true)) const SizedBox(height: 30),
           ],
         ),
@@ -60,11 +61,11 @@ class VendorOnboardScreen extends StatelessWidget {
   }
 
   /// Header
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text("Welcome Aboard!", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        Text(context.locale.vendor_onboard_title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
         10.verticalSpace,
         Text(
           "Let’s help you list your jobs. Start by selecting a category and then describe the specific jobs you offer.",
@@ -101,6 +102,7 @@ class VendorOnboardScreen extends StatelessWidget {
 
   /// Service details: Description + Image Upload + Done button
   Widget _buildServiceDetails(
+      BuildContext context,
     ServiceDropdownData service,
     VendorOnboardNotifier vendorOnboardNotifier,
   ) {
@@ -129,14 +131,14 @@ class VendorOnboardScreen extends StatelessWidget {
             CustomTextField(
               controller: controller,
               isMaxLines: true,
-              fieldName: "Description",
+              fieldName: context.locale.vendor_onboard_description_label,
               titleVisibility: false,
               hintText:
                   vendorOnboardNotifier.staticDescriptions[service.serviceName ?? ""] ??
                   "Provide a brief overview of your ${service.serviceName ?? ""} service",
             ),
             10.verticalSpace,
-            _buildImageUpload(vendorOnboardNotifier, () {
+            _buildImageUpload(context, vendorOnboardNotifier, () {
               vendorOnboardNotifier.pickServiceImage();
             }, vendorOnboardNotifier.serviceImagePath),
             const SizedBox(height: 12),
@@ -155,6 +157,7 @@ class VendorOnboardScreen extends StatelessWidget {
 
   /// Image upload
   Widget _buildImageUpload(
+      BuildContext context,
     VendorOnboardNotifier vendorOnboardNotifier,
     VoidCallback onUpload,
     String? imagePath,
@@ -167,9 +170,9 @@ class VendorOnboardScreen extends StatelessWidget {
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
         foregroundDecoration: DashedBorder(borderColor: Colors.grey.shade300),
         child: imagePath == null
-            ? const Center(
+            ?  Center(
                 child: Text(
-                  "Upload Image\nRecommended: 500x500px, PNG/JPG",
+                  context.locale.vendor_onboard_upload_image_placeholder,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.grey),
                 ),
@@ -206,16 +209,16 @@ class VendorOnboardScreen extends StatelessWidget {
   }
 
   /// Logo upload
-  Widget _buildLogoUpload(VendorOnboardNotifier vendorOnboardNotifier) {
+  Widget _buildLogoUpload(BuildContext context, VendorOnboardNotifier vendorOnboardNotifier) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          "Upload the Company Logo",
+         Text(
+          context.locale.vendor_onboard_logo_title,
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         8.verticalSpace,
-        _buildImageUpload(vendorOnboardNotifier, () {
+        _buildImageUpload(context, vendorOnboardNotifier, () {
           vendorOnboardNotifier.pickLogo();
         }, vendorOnboardNotifier.logoPath),
       ],
@@ -225,6 +228,6 @@ class VendorOnboardScreen extends StatelessWidget {
   /// Submit button
   Widget _buildSubmitButton(BuildContext context, VendorOnboardNotifier vendorOnboardNotifier) {
     return CustomButton(onPressed: () => vendorOnboardNotifier.submit(context),
-        text: isEdit ?? false ? "Back" : "Submit");
+        text: isEdit ?? false ? context.locale.vendor_onboard_back : context.locale.vendor_onboard_submit);
   }
 }

@@ -106,14 +106,14 @@ class LoginScreen extends StatelessWidget {
         children: [
           CustomTextField(
             controller: loginNotifier.userNameController,
-            fieldName: "User ID",
+            fieldName: context.locale.common_user_id,
             showAsterisk: false,
             validator: (value) => Validations.validateUserID(context, value),
           ),
           15.verticalSpace,
           CustomTextField(
             controller: loginNotifier.passwordController,
-            fieldName: context.locale.password,
+            fieldName: context.locale.common_password,
             showAsterisk: false,
             isPassword: true,
             validator: (value) => Validations.validatePassword(context, value),
@@ -149,7 +149,7 @@ class LoginScreen extends StatelessWidget {
               style: AppFonts.text16.regular.black.style,
               children: [
                 TextSpan(
-                  text: context.locale.signUp,
+                  text: context.locale.common_sign_up,
                   style: AppFonts.text16.semiBold.black.style,
                   recognizer: TapGestureRecognizer()
                     ..onTap = () {
@@ -163,25 +163,8 @@ class LoginScreen extends StatelessWidget {
               ],
             ),
           ),
-          10.verticalSpace,
-          // Text.rich(
-          //   textAlign: TextAlign.center,
-          //   TextSpan(
-          //     text: context.locale.changeLanguageTo,
-          //     style: AppFonts.text16.regular.style,
-          //     children: [
-          //       TextSpan(
-          //         text: " ${context.locale.switchLng}",
-          //         style: AppFonts.text16.regular.red.style,
-          //         recognizer: TapGestureRecognizer()
-          //           ..onTap = () {
-          //             final langNotifier = context.read<LanguageNotifier>();
-          //             langNotifier.switchLanguage();
-          //           },
-          //       ),
-          //     ],
-          //   ),
-          // ),
+          50.verticalSpace,
+          languageWidget(context),
         ],
       ),
     );
@@ -222,4 +205,57 @@ class LoginScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget languageWidget(BuildContext context) {
+    final langNotifier = context.watch<LanguageNotifier>();
+    final currentLang = langNotifier.locale.languageCode; // 'en', 'ar', 'es'
+
+    Widget chip({
+      required String code,
+      required String label,
+    }) {
+      final isSelected = currentLang == code;
+      return ChoiceChip(
+        label: Text(
+          label,
+          style: AppFonts.text14.regular.style.copyWith(
+            color: isSelected ? AppColors.white : AppColors.secondary,
+          ),
+        ),
+        selected: isSelected,
+        checkmarkColor: AppColors.white,
+        selectedColor: AppColors.secondary,
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: AppColors.secondary),
+        ),
+        onSelected: (selected) async {
+          if (selected && !isSelected) {
+            await langNotifier.setLocale(code); // requires setLocale(String) in LanguageNotifier
+          }
+        },
+      );
+    }
+
+    return Column(
+      children: [
+        Text(
+          context.locale.changeLanguageTo,
+          style: AppFonts.text16.regular.style,
+          textAlign: TextAlign.center,
+        ),
+        10.verticalSpace,
+        Wrap(
+          spacing: 10,
+          children: [
+            chip(code: 'en', label: 'English'),
+            chip(code: 'ar', label: 'العربية'),
+            chip(code: 'es', label: 'Español'),
+          ],
+        ),
+      ],
+    );
+  }
+
 }

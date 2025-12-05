@@ -46,41 +46,15 @@ class JobHistoryDetailScreen extends StatelessWidget {
               children: [
                 _buildJobDescription(context, notifier),
                 15.verticalSpace,
-                _buildAfterPhotos(notifier),
+                _buildAfterPhotos(context, notifier),
                 15.verticalSpace,
-                _buildNotesSection(notifier),
+                _buildNotesSection(context, notifier),
                 15.verticalSpace,
-                _buildAmountSection(notifier),
+                _buildAmountSection(context, notifier),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  /// Back Button AppBar
-  Widget _buildAppBar(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      color: Colors.white,
-      child: Row(
-        children: [
-          InkWell(
-            onTap: () => Navigator.pop(context),
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primary, width: 1.5),
-              ),
-              child: const Icon(LucideIcons.arrowLeft),
-            ),
-          ),
-          15.horizontalSpace,
-          Text("Job History Detail", style: AppFonts.text18.semiBold.style),
-        ],
       ),
     );
   }
@@ -112,12 +86,12 @@ class JobHistoryDetailScreen extends StatelessWidget {
             iconColor: Colors.blue,
           ),
           5.verticalSpace,
-          Text("Requested Date: ${notifier.jobDetail.expectedDate?.formatDate() ?? ""}", style: AppFonts.text14.regular.style),
+          Text(context.locale.requestedDate(notifier.jobDetail.expectedDate?.formatDate() ?? ""), style: AppFonts.text14.regular.style),
           10.verticalSpace,
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: 'Priority: ', style: AppFonts.text14.regular.style),
+                TextSpan(text: context.locale.common_priority, style: AppFonts.text14.regular.style),
                 TextSpan(
                   text: notifier.jobDetail.priority ?? "",
                   style: AppFonts.text14.regular.red.style,
@@ -144,7 +118,7 @@ class JobHistoryDetailScreen extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: "Job Description: ", style: AppFonts.text14.semiBold.style),
+                TextSpan(text: context.locale.jobDescriptionHint, style: AppFonts.text14.semiBold.style),
                 TextSpan(text: notifier.jobDetail.remarks ?? "", style: AppFonts.text14.regular.style),
               ],
             ),
@@ -155,11 +129,11 @@ class JobHistoryDetailScreen extends StatelessWidget {
   }
 
   /// Before & After Photos
-  Widget _buildAfterPhotos(JobHistoryDetailNotifier notifier) {
+  Widget _buildAfterPhotos(BuildContext context, JobHistoryDetailNotifier notifier) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Before & After Photos",
+        Text(context.locale.beforeAfterImages,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         8.verticalSpace,
         GridView.builder(
@@ -180,7 +154,7 @@ class JobHistoryDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBeforeAfterCard(context, CompletionDetail? pair) {
+  Widget _buildBeforeAfterCard(BuildContext context, CompletionDetail? pair) {
     return Container(
       constraints: const BoxConstraints(minHeight: 130),
       padding: const EdgeInsets.all(10),
@@ -200,12 +174,12 @@ class JobHistoryDetailScreen extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(child: _buildImageWithLabel(context, "Before", pair?.beforePhotoUrl, false)),
+          Expanded(child: _buildImageWithLabel(context, context.locale.common_before, pair?.beforePhotoUrl, false)),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 10),
             child: Icon(Icons.arrow_forward, size: 28, color: Colors.grey),
           ),
-          Expanded(child: _buildImageWithLabel(context, "After", pair?.afterPhotoUrl, false)),
+          Expanded(child: _buildImageWithLabel(context, context.locale.common_after, pair?.afterPhotoUrl, false)),
         ],
       ),
     );
@@ -254,14 +228,14 @@ class JobHistoryDetailScreen extends StatelessWidget {
   }
 
   /// Notes
-  Widget _buildNotesSection(JobHistoryDetailNotifier notifier) {
+  Widget _buildNotesSection(BuildContext context, JobHistoryDetailNotifier notifier) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         Row(
           children: [
-            Text("Assigned Employee: ", style: AppFonts.text14.semiBold.style),
+            Text(context.locale.site_visit_assigned_employees, style: AppFonts.text14.semiBold.style),
             5.horizontalSpace,
             Expanded(child: Text(notifier.vendorHistoryDetailData?.jobDetail?.assignedEmployee ?? "Test", style: AppFonts.text14.regular.style)),
           ],
@@ -270,7 +244,7 @@ class JobHistoryDetailScreen extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Notes: ", style: AppFonts.text14.semiBold.style),
+            Text(context.locale.common_notes, style: AppFonts.text14.semiBold.style),
             5.horizontalSpace,
             Expanded(child: Text(notifier.vendorHistoryDetailData?.jobDetail?.remarks ?? "N/A", style: AppFonts.text14.regular.style)),
           ],
@@ -285,7 +259,7 @@ class JobHistoryDetailScreen extends StatelessWidget {
         ),
         Row(
           children: [
-            Text("Feedback: ", style: AppFonts.text14.semiBold.style),
+            Text(context.locale.feedback, style: AppFonts.text14.semiBold.style),
             5.horizontalSpace,
             Text(notifier.vendorHistoryDetailData?.jobDetail?.feedback ?? ""),
           ],
@@ -295,11 +269,11 @@ class JobHistoryDetailScreen extends StatelessWidget {
   }
 
   /// Amount
-  Widget _buildAmountSection(JobHistoryDetailNotifier notifier) {
+  Widget _buildAmountSection(BuildContext context, JobHistoryDetailNotifier notifier) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text("Total Amount", style: AppFonts.text16.semiBold.style),
+        Text(context.locale.totalAmountColon, style: AppFonts.text16.semiBold.style),
         Text("AED ${notifier.vendorHistoryDetailData?.jobDetail?.totalAmount?.toStringAsFixed(2) ?? ""}", style: AppFonts.text16.semiBold.red.style),
       ],
     );

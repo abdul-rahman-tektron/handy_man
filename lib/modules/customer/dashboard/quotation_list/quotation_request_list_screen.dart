@@ -25,14 +25,14 @@ class QuotationRequestListScreen extends StatelessWidget {
               body: notifier.isLoading
                   ? const Center(child: LottieLoader())
                   : notifier.requests.isEmpty
-                  ? const Center(child: Text("No Requests found"))
+                  ?  Center(child: Text(context.locale.noRequestsFound))
                   : SingleChildScrollView(
                       child: Column(
                         children: [
                           15.verticalSpace,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [_buildHeader()],
+                            children: [_buildHeader(context)],
                           ),
                           10.verticalSpace,
                           ..._buildFilteredRequests(context, notifier),
@@ -57,7 +57,7 @@ class QuotationRequestListScreen extends StatelessWidget {
         .toList();
 
     if (filteredRequests.isEmpty) {
-      return [const Center(child: Text("No Requests found"))];
+      return [ Center(child: Text(context.locale.noRequestsFound))];
     }
 
     return List.generate(filteredRequests.length, (i) {
@@ -66,12 +66,12 @@ class QuotationRequestListScreen extends StatelessWidget {
     });
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 15),
       child: Column(
         children: [
-          Text("Job Request List", style: AppFonts.text20.semiBold.style),
+          Text(context.locale.jobRequestList, style: AppFonts.text20.semiBold.style),
         ],
       ),
     );
@@ -126,7 +126,7 @@ class QuotationRequestListScreen extends StatelessWidget {
             ),
             10.verticalSpace,
             Text(
-              "Remarks: ${request.remarks}",
+              "${context.locale.remarksColon} ${request.remarks}",
               style: AppFonts.text12.medium.style,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -141,7 +141,7 @@ class QuotationRequestListScreen extends StatelessWidget {
                     color: const Color(0xffe7f3f9),
                     borderRadius: BorderRadius.circular(5),
                   ),
-                  child: Text("Site Visit Required", style: AppFonts.text14.regular.style.copyWith(color: Colors.blue)),
+                  child: Text(context.locale.siteVisitRequired, style: AppFonts.text14.regular.style.copyWith(color: Colors.blue)),
                 ),
                 Text(
                   "${request.expectedDate?.formatDate()}",

@@ -60,14 +60,14 @@ class CustomerDashboardNotifier extends BaseChangeNotifier {
         icon: LucideIcons.arrowUpNarrowWide,
         iconColor: Colors.blue,
         iconBgColor: Colors.blue.withOpacity(0.1),
-        label: "Ongoing",
+        label: "dashboard_ongoing",   // store key or id here
         count: ongoingJobs ?? '0',
       ),
       QuickStat(
         icon: LucideIcons.check,
         iconColor: Colors.green,
         iconBgColor: Colors.green.withOpacity(0.1),
-        label: "Completed",
+        label: "dashboard_completed", // store key or id here
         count: completedJobs ?? '0',
       ),
     ];
@@ -75,45 +75,39 @@ class CustomerDashboardNotifier extends BaseChangeNotifier {
 
   // Quick actions
   final List<QuickAction> quickActions = [
-    QuickAction(icon: LucideIcons.circlePlus300, label: 'New Service'),
-    QuickAction(icon: LucideIcons.receiptText300, label: 'Pending Quotation'),
-    QuickAction(icon: LucideIcons.mapPin300, label: 'Track Request'),
-    QuickAction(icon: LucideIcons.circleDollarSign300, label: 'Make Payment'),
+    QuickAction(icon: LucideIcons.circlePlus300,      id: 'new_service'),
+    QuickAction(icon: LucideIcons.receiptText300,     id: 'pending_quotation'),
+    QuickAction(icon: LucideIcons.mapPin300,          id: 'track_request'),
+    QuickAction(icon: LucideIcons.circleDollarSign300,id: 'make_payment'),
   ];
 
   IconData getServiceIcon(String serviceName) {
-    switch (serviceName.toLowerCase()) {
-      case "plumbing":
-        return LucideIcons.wrench300;
-      case "laptop service":
-        return LucideIcons.laptop300;
-      case "handyman services":
-        return LucideIcons.hardHat300;
-      case "painting":
-        return LucideIcons.paintRoller300;
-      case "cleaning":
-        return LucideIcons.brushCleaning300;
-      case "electric works":
-        return LucideIcons.unplug300;
-      case "ac repair":
-        return LucideIcons.airVent300;
-      case "laundry":
-        return LucideIcons.washingMachine300;
-      case "pet grooming":
-        return LucideIcons.scissors300;
-      case "carpentry":
-        return LucideIcons.hammer300;
-      case "appliance repair":
-        return LucideIcons.trafficCone300;
-      case "pest control":
-        return LucideIcons.bug300;
-      case "security & cctv":
-        return LucideIcons.cctv300;
-      case "handyman jobs":
-        return LucideIcons.drill300;
-      default:
-        return LucideIcons.circle300; // fallback icon
-    }
+    final name = serviceName.toLowerCase();
+
+    if (name.contains("plumb")) return LucideIcons.wrench300;
+    if (name.contains("garden") || name.contains("landscape")) return LucideIcons.fence300;
+    if (name.contains("mobile")) return LucideIcons.smartphone300;
+    if (name.contains("laptop")) return LucideIcons.laptop300;
+    if (name.contains("handyman") || name.contains("repairman")) return LucideIcons.hardHat300;
+    if (name.contains("paint")) return LucideIcons.paintRoller300;
+    if (name.contains("clean")) return LucideIcons.brush300;
+    if (name.contains("electric")) return LucideIcons.plug300;
+    if (name.contains("ac") || name.contains("air")) return LucideIcons.airVent300;
+    if (name.contains("laundry")) return LucideIcons.washingMachine300;
+    if (name.contains("pet")) return LucideIcons.scissors300;
+    if (name.contains("carpent")) return LucideIcons.hammer300;
+    if (name.contains("appliance")) return LucideIcons.wrench300;
+    if (name.contains("pest")) return LucideIcons.bug300;
+    if (name.contains("security") || name.contains("cctv") || name.contains("camera")) return LucideIcons.camera300;
+    if (name.contains("drill") || name.contains("tools")) return LucideIcons.toolCase300;
+    if (name.contains("auto") || name.contains("car")) return LucideIcons.car300;
+    if (name.contains("roof")) return LucideIcons.house300;
+    if (name.contains("contract")) return LucideIcons.clipboardList300;
+    if (name.contains("move")) return LucideIcons.truck300;
+    if (name.contains("tree")) return LucideIcons.treePine300;
+
+    // Default fallback
+    return LucideIcons.circle;
   }
 
 
@@ -184,9 +178,8 @@ class CustomerDashboardNotifier extends BaseChangeNotifier {
 
 class QuickAction {
   final IconData icon;
-  final String label;
-
-  QuickAction({required this.icon, required this.label});
+  final String id; // stable id: new_service, pending_quotation, track_request, make_payment
+  QuickAction({required this.icon, required this.id});
 }
 
 class PromotionItem {

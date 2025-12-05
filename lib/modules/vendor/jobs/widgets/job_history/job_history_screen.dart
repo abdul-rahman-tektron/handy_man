@@ -2,6 +2,7 @@ import 'package:handy_man/modules/vendor/jobs/widgets/job_history/job_history_no
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/styles.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/loader.dart';
 import 'package:handy_man/utils/router/routes.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +23,7 @@ class JobHistoryScreen extends StatelessWidget {
           }
 
           if (notifier.historyServices.isEmpty) {
-            return const Center(child: Text("No job history."));
+            return Center(child: Text(context.locale.vendor_job_history_empty));
           }
 
           // ✅ Sort job history by jobId descending (latest first)

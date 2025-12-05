@@ -20,6 +20,12 @@ class PaymentNotifier extends BaseChangeNotifier {
 
   int? jobId;
   int? vendorId;
+  CardType cardType = CardType.unknown;
+  String? cardNumberError;
+  String? expiryError;
+  String? cvvError;
+
+  String realCvv = '';
 
   PaymentDetailResponse paymentDetail = PaymentDetailResponse();
 
@@ -102,6 +108,145 @@ class PaymentNotifier extends BaseChangeNotifier {
   final cvvController = TextEditingController();
   final cardHolderNameController = TextEditingController();
 
+  CardType detectCardType(String cardNumber) {
+    if (cardNumber.isEmpty) return CardType.unknown;
+
+    if (cardNumber.startsWith('4')) {
+      return CardType.visa;
+    }
+
+    // MasterCard: 51–55 or 2221–2720
+    final firstTwo = int.tryParse(cardNumber.substring(0, (cardNumber.length >= 2) ? 2 : 1) ?? '');
+    final firstFour = int.tryParse(cardNumber.substring(0, (cardNumber.length >= 4) ? 4 : 1) ?? '');
+
+    if (firstTwo != null && (firstTwo >= 51 && firstTwo <= 55)) {
+      return CardType.masterCard;
+    }
+    if (firstFour != null && (firstFour >= 2221 && firstFour <= 2720)) {
+      return CardType.masterCard;
+    }
+
+    // American Express: 34, 37
+    if (cardNumber.startsWith('34') || cardNumber.startsWith('37')) {
+      return CardType.americanExpress;
+    }
+
+    // Discover (basic patterns)
+    if (cardNumber.startsWith('6011') ||
+        cardNumber.startsWith('65') ||
+        (firstTwo != null && (firstTwo >= 64 && firstTwo <= 65))) {
+      return CardType.discover;
+    }
+
+    return CardType.unknown;
+  }
+
+  bool _luhnCheck(String cardNumber) {
+    int sum = 0;
+    bool alternate = false;
+
+    for (int i = cardNumber.length - 1; i >= 0; i--) {
+      int n = int.parse(cardNumber[i]);
+      if (alternate) {
+        n *= 2;
+        if (n > 9) {
+          n = (n % 10) + 1;
+        }
+      }
+      sum += n;
+      alternate = !alternate;
+    }
+    return (sum % 10 == 0);
+  }
+
+  String? validateCardNumber(String input) {
+    if (input.isEmpty) {
+      return "Please enter card number";
+    }
+
+    if (input.length < 12) {
+      return "Card number is too short";
+    }
+
+    if (!_luhnCheck(input)) {
+      return "Invalid card number";
+    }
+
+    return null; // valid
+  }
+
+  String? validateExpiry(String input) {
+    if (input.isEmpty) {
+      return "Please enter expiry date";
+    }
+
+    if (!RegExp(r'^\d{2}/\d{2}$').hasMatch(input)) {
+      return "Invalid format (MM/YY)";
+    }
+
+    final parts = input.split('/');
+    final month = int.tryParse(parts[0]) ?? 0;
+    final yearTwoDigits = int.tryParse(parts[1]) ?? 0;
+
+    if (month < 1 || month > 12) {
+      return "Invalid month";
+    }
+
+    // convert YY → YYYY (assume 2000–2099)
+    final now = DateTime.now();
+    final currentYearTwoDigits = now.year % 100;
+    final fullYear = 2000 + yearTwoDigits;
+
+    // card expires at end of that month
+    final cardExpiry = DateTime(fullYear, month + 1, 0);
+    final today = DateTime(now.year, now.month, now.day);
+
+    if (cardExpiry.isBefore(today)) {
+      return "Card has expired";
+    }
+
+    // Optional: reject too far future (more than 20 years)
+    if (fullYear > now.year + 20) {
+      return "Invalid expiry year";
+    }
+
+    return null;
+  }
+
+  String? validateCvv(String digits) {
+    if (digits.isEmpty) {
+      return "Please enter CVV";
+    }
+
+    final len = digits.length;
+
+    if (cardType == CardType.americanExpress) {
+      if (len != 4) return "CVV must be 4 digits";
+    } else {
+      if (len != 3) return "CVV must be 3 digits";
+    }
+
+    return null;
+  }
+
+  void onCardNumberChanged(String maskedValue) {
+    final digits = maskedValue.replaceAll(' ', '');
+    cardType = detectCardType(digits);
+    cardNumberError = validateCardNumber(digits);
+    notifyListeners();
+  }
+
+  void onExpiryChanged(String value) {
+    expiryError = validateExpiry(value);
+    notifyListeners();
+  }
+
+  void onCvvChanged(String maskedValue) {
+    // realCvv updated from UI onChanged (digits only)
+    cvvError = validateCvv(realCvv);
+    notifyListeners();
+  }
+
   bool isTermsExpanded = false;
 
   void toggleTermsExpanded() {
@@ -140,6 +285,21 @@ class PaymentNotifier extends BaseChangeNotifier {
     } finally {
       notifyListeners();
     }
+  }
+
+  bool validateCardForm() {
+    final cardDigits = cardNumberController.text.replaceAll(' ', '');
+    cardType = detectCardType(cardDigits);
+    cardNumberError = validateCardNumber(cardDigits);
+    expiryError = validateExpiry(expiryDateController.text);
+    cvvError = validateCvv(realCvv);
+
+    notifyListeners();
+
+    return cardNumberError == null &&
+        expiryError == null &&
+        cvvError == null &&
+        cardHolderNameController.text.trim().isNotEmpty;
   }
 
   Future<void> apiCreatePayment(BuildContext context, {double? overrideGrandTotal}) async {
@@ -205,4 +365,13 @@ class PaymentMethod {
     this.iconUrls,
     required this.isCard,
   });
+}
+
+
+enum CardType {
+  visa,
+  masterCard,
+  americanExpress,
+  discover,
+  unknown,
 }

@@ -113,43 +113,43 @@ class VendorRegistrationBankScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text("Bank Details", style: AppFonts.text24.semiBold.style),
+          Text(context.locale.vendor_bank_title, style: AppFonts.text24.semiBold.style),
           20.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.bankNameController,
-            fieldName: "Bank Name",
+            fieldName: context.locale.vendor_bank_name,
             validator: (value) => Validations.validateBank(context, value),
           ),
           15.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.branchNameController,
-            fieldName: "Branch",
+            fieldName: context.locale.vendor_bank_branch,
             validator: (value) => Validations.validateBranch(context, value),
           ),
           15.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.accountNumberController,
-            fieldName: "Account Number",
+            fieldName: context.locale.vendor_bank_account_number,
             keyboardType: TextInputType.number,
             validator: (value) => Validations.validateAccountNumber(context, value),
           ),
           15.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.iBanNumberController,
-            fieldName: "iBan Number",
+            fieldName: context.locale.vendor_bank_iban,
             validator: (value) => Validations.validateIBanNumber(context, value),
           ),
           15.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.swiftBicController,
-            fieldName: "Swift / BIC Number",
+            fieldName: context.locale.vendor_bank_swift_bic,
             validator: (value) => Validations.validateSwiftBicNumber(context, value),
           ),
           40.verticalSpace,
           privacyPolicyWidget(context, vendorRegistrationNotifier),
           15.verticalSpace,
           CustomButton(
-            text: "Sign up",
+            text: context.locale.vendor_bank_cta_signup,
             onPressed: () {
               if(addressKey.currentState!.validate()) {
                 vendorRegistrationNotifier.performRegistration(context);
@@ -187,7 +187,7 @@ class VendorRegistrationBankScreen extends StatelessWidget {
                   : null,
             ),
             12.horizontalSpace,
-            Expanded(child: Text("By creating this accounts means you agree to the Terms and Conditions, and our Privacy Policy", style: AppFonts.text14.regular.style)),
+            Expanded(child: Text(context.locale.vendor_bank_privacy_consent, style: AppFonts.text14.regular.style)),
           ],
         ),
       ),
@@ -197,11 +197,11 @@ class VendorRegistrationBankScreen extends StatelessWidget {
   Widget _alreadyHaveAnAccount(BuildContext context) {
     return Text.rich(
       TextSpan(
-        text: "Already have an account? ",
+        text: context.locale.vendor_bank_already_account,
         style: AppFonts.text16.regular.black.style,
         children: [
           TextSpan(
-            text: "Sign in",
+            text: context.locale.vendor_bank_sign_in,
             style: AppFonts.text16.semiBold.black.style,
             recognizer: TapGestureRecognizer()..onTap = () {
               Navigator.of(rootNavigator: true, context).pop();

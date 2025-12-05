@@ -5,6 +5,7 @@ import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/images.dart';
 import 'package:handy_man/res/styles.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/loader.dart';
 import 'package:handy_man/utils/helpers/rating_star_helper.dart';
 import 'package:handy_man/utils/router/routes.dart';
@@ -49,9 +50,19 @@ class ServiceDetailsScreen extends StatelessWidget {
             headerSection(context, notifier),
             20.verticalSpace,
             serviceVendorInfoSection(context, notifier),
+            12.verticalSpace,
+            serviceTypeSection(context, notifier),
+            if ((notifier.selectedServiceType ?? '').isNotEmpty) ...[
+              12.verticalSpace,
+              subCategorySection(context, notifier),
+            ],
             20.verticalSpace,
             serviceDescriptionSection(context, notifier),
-            20.verticalSpace,
+            12.verticalSpace,
+            gallerySection(context, notifier),
+            12.verticalSpace,
+            faqSection(context, notifier),
+            12.verticalSpace,
             reviewSection(context, notifier),
             10.verticalSpace,
           ],
@@ -110,10 +121,10 @@ class ServiceDetailsScreen extends StatelessWidget {
                 children: [
                   RatingStarHelper.buildRatingStars(rating: ratingVal),
                   3.horizontalSpace,
-                  Text(ratingVal.toStringAsFixed(1), style: AppFonts.text14.regular.style),
-                  Text(" · $status", style: AppFonts.text14.regular.style.copyWith(color: statusColor)),
+                  Text("${ratingVal.toStringAsFixed(1)} · ", style: AppFonts.text14.regular.style),
+                  Text("$status", style: AppFonts.text14.regular.style.copyWith(color: statusColor)),
                   Text(
-                    " · ${(vendor?.reviewCount ?? 0)} reviews",
+                    " · ${context.locale.reviewsCount(vendor?.reviewCount ?? 0)}",
                     style: AppFonts.text14.regular.style,
                   ),
                 ],
@@ -192,7 +203,7 @@ class ServiceDetailsScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Description",
+            context.locale.description,
             style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
           ),
           10.verticalSpace,
@@ -205,7 +216,7 @@ class ServiceDetailsScreen extends StatelessWidget {
                 ),
                 if ((notifier.description?.length ?? 0) > 150)
                   TextSpan(
-                    text: notifier.showFullDescription ? ' Show Less' : ' Show More',
+                    text: notifier.showFullDescription ? ' ${context.locale.showLess}' : ' ${context.locale.showMore}',
                     style: AppFonts.text14.semiBold.blue.style,
                     recognizer: TapGestureRecognizer()
                       ..onTap = () {
@@ -243,11 +254,12 @@ class ServiceDetailsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Ratings & Reviews",
+                  context.locale.ratingsAndReviews,
                   style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
                 ),
                 10.verticalSpace,
                 buildRatingsSummary(
+                  context,
                   notifier: notifier,
                   starCounts: starCounts,
                   overallRating: vendor?.totalRating ?? 0,
@@ -284,7 +296,7 @@ class ServiceDetailsScreen extends StatelessWidget {
                               5.horizontalSpace,
                               Text(
                                 review.reviewDate != null
-                                    ? "(${DateTime.now().difference(review.reviewDate!).inDays} days ago)"
+                                    ? context.locale.daysAgo(DateTime.now().difference(review.reviewDate!).inDays)
                                     : "",
                                 style: TextStyle(color: Colors.grey, fontSize: 12.sp),
                               ),
@@ -312,7 +324,7 @@ class ServiceDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget buildRatingsSummary({
+  Widget buildRatingsSummary(BuildContext context, {
     required ServiceDetailsNotifier notifier,
     required Map<int, int> starCounts,
     required double overallRating,
@@ -381,7 +393,7 @@ class ServiceDetailsScreen extends StatelessWidget {
                 RatingStarHelper.buildRatingStars(rating: overallRating),
                 10.verticalSpace,
                 Text(
-                  "$totalReviews ratings and reviews",
+                  context.locale.ratingsAndReviewsCount(totalReviews),
                   style: AppFonts.text14.regular.grey.style,
                 ),
               ],
@@ -420,6 +432,146 @@ class ServiceDetailsScreen extends StatelessWidget {
             text: "Enquire Now",
           ),
         ),
+      ),
+    );
+  }
+
+  Widget serviceTypeSection(BuildContext context, ServiceDetailsNotifier notifier) {
+    final types = notifier.serviceTypes;
+    if (types.isEmpty) return const SizedBox.shrink();
+
+    return _sectionCard(
+      title: "Service Type",
+      subtitle: "Choose what you need",
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: types.map((t) {
+          final selected = notifier.selectedServiceType == t;
+          return _chip(
+            label: t,
+            selected: selected,
+            onTap: () => notifier.selectServiceType(t),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget subCategorySection(BuildContext context, ServiceDetailsNotifier notifier) {
+    final subs = notifier.subCategoriesFor(notifier.selectedServiceType);
+    if (subs.isEmpty) return const SizedBox.shrink();
+
+    return _sectionCard(
+      title: "Sub-category",
+      subtitle: "Refine your request",
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: subs.map((s) {
+          final selected = notifier.selectedSubCategory == s;
+          return _chip(
+            label: s,
+            selected: selected,
+            onTap: () => notifier.selectSubCategory(s),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget gallerySection(BuildContext context, ServiceDetailsNotifier notifier) {
+    final imgs = notifier.galleryImages;
+    if (imgs.isEmpty) return const SizedBox.shrink();
+
+    return _sectionCard(
+      title: "Gallery",
+      child: SizedBox(
+        height: 80,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: imgs.length,
+          separatorBuilder: (_, __) => 8.horizontalSpace,
+          itemBuilder: (_, i) => ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image(image: imgs[i], width: 120, height: 80, fit: BoxFit.cover),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  Widget faqSection(BuildContext context, ServiceDetailsNotifier notifier) {
+    final faqs = notifier.faqs;
+    if (faqs.isEmpty) return const SizedBox.shrink();
+
+    return _sectionCard(
+      title: "FAQs",
+      child: Column(
+        children: faqs.map((f) {
+          return Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(f.question, style: AppFonts.text14.semiBold.style),
+              childrenPadding: const EdgeInsets.only(top: 2, bottom: 2),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(f.answer, style: AppFonts.text14.regular.grey.style),
+                ),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _sectionCard({required String title, String? subtitle, required Widget child}) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 15.w),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(14.w),
+        decoration: AppStyles.commonDecoration,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: AppFonts.text16.semiBold.style),
+            if (subtitle != null) ...[
+              4.verticalSpace,
+              Text(subtitle, style: AppFonts.text12.regular.grey.style),
+            ],
+            10.verticalSpace,
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _chip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final bg = selected ? AppColors.primary : AppColors.background;
+    final fg = selected ? Colors.white : AppColors.textPrimary;
+    final border = selected ? AppColors.primary : Colors.black.withOpacity(0.08);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: border),
+        ),
+        child: Text(label, style: AppFonts.text12.semiBold.style.copyWith(color: fg)),
       ),
     );
   }

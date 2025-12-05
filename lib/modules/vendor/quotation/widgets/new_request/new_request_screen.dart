@@ -48,7 +48,7 @@ class NewRequestScreen extends StatelessWidget {
         child: notifier.isLoading
             ? const Center(child: LottieLoader())
             : filteredRequests.isEmpty
-            ? const Center(child: Text("No new requests."))
+            ? Center(child: Text("No new requests."))
             : ListView.builder(
           itemCount: filteredRequests.length,
           padding: const EdgeInsets.symmetric(vertical: 10),

@@ -14,6 +14,7 @@ import 'package:handy_man/utils/helpers/toast_helper.dart';
 import 'package:handy_man/utils/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class NewJobNotifier extends BaseChangeNotifier {
   final formKey = GlobalKey<FormState>();
@@ -27,7 +28,7 @@ class NewJobNotifier extends BaseChangeNotifier {
   final serviceController = TextEditingController();
   final priorityController = TextEditingController();
   final mobileNumberController = TextEditingController();
-  final expectedDateController = TextEditingController(); // For display
+  final expectedDateController = TextEditingController();
 
   // Fields
   String? _selectedService;
@@ -50,6 +51,80 @@ class NewJobNotifier extends BaseChangeNotifier {
     PriorityDropdownData(priorityId: 4, name: 'Emergency'),
   ];
 
+  // ---------- NEW: UI state moved here ----------
+  int step = 0; // 0: Category, 1: Work Type, 2: Details
+
+  String? chosenCategory;
+  String? chosenWorkType;
+  String? chosenSubWorkType;
+
+  // Chips taxonomy (can be pulled from backend later)
+  static const List<String> kCategories = [
+    "Appliance Repair",
+    "Auto Repair",
+    "Carpentry",
+    "Contractors",
+    "Electricians",
+    "Handyman",
+    "Heating & Airconditioning",
+    "Home Cleaning",
+    "Landscaping",
+    "Movers",
+    "Painters",
+    "Plumbers",
+    "Pest Control",
+    "Pet Grooming",
+    "Roofers",
+    "Security & CCTV",
+    "Tree Services",
+  ];
+
+  final Map<String, IconData> kCategoryIcons = {
+    "Appliance Repair": LucideIcons.wrench,
+    "Auto Repair": LucideIcons.car,
+    "Carpentry": LucideIcons.hammer,
+    "Contractors": LucideIcons.hardHat,        // alt: LucideIcons.briefcase
+    "Electricians": LucideIcons.plug,
+    "Handyman": LucideIcons.toolCase,
+    "Heating & Airconditioning": LucideIcons.wind,  // alt: LucideIcons.thermometer
+    "Home Cleaning": LucideIcons.brush,
+    "Landscaping": LucideIcons.leaf,
+    "Movers": LucideIcons.truck,
+    "Painters": LucideIcons.paintbrush,
+    "Plumbers": LucideIcons.pipette,              // alt: LucideIcons.droplet
+    "Pest Control": LucideIcons.bug,
+    "Pet Grooming": LucideIcons.pawPrint,
+    "Roofers": LucideIcons.house,
+    "Security & CCTV": LucideIcons.camera,
+    "Tree Services": LucideIcons.treePine,
+  };
+
+  final Map<String, List<String>> workTypeMap = const {
+    "Auto Repair": ["Diagnosis", "Maintenance", "Repairs"],
+    "Appliance Repair": ["Washing Machine", "Refrigerator", "Cooking Range", "Dishwasher"],
+    "Electricians": ["Wiring", "Power Socket", "Lighting", "Short Circuit"],
+    "Plumbers": ["Leak Fix", "Clog Removal", "Fixture Install", "Water Heater"],
+    "Home Cleaning": ["General Cleaning", "Deep Cleaning", "Move-in/out", "Sofa/Carpet"],
+  };
+
+  final Map<String, List<String>> autoRepairDetails = const {
+    "Diagnosis": ["Battery Testing", "Check Engine Light", "General Diagnosis", "Noise Diagnosis"],
+    "Maintenance": ["Fluids & Filters", "Fuel System Cleaning", "Oil Change", "Wheel Alignment"],
+    "Repairs": [
+      "Engine",
+      "Brakes",
+      "Battery & Electric",
+      "Airconditioning",
+      "Steering & Suspension",
+      "Transmission",
+      "Exhaust System",
+      "Wheels & Tires",
+      "Windows",
+      "Lights",
+    ],
+  };
+  // ---------- end NEW ----------
+
   NewJobNotifier(this.vendorId, this.vendorName, this.serviceName) {
     initApi();
   }
@@ -57,8 +132,19 @@ class NewJobNotifier extends BaseChangeNotifier {
   initApi() async {
     await loadUserData();
     await apiServiceDropdown();
-
     mobileNumberController.text = userData?.mobile ?? "Test";
+
+    // If serviceName is preset (navigated from previous screen), jump to Details.
+    if (serviceName != null && serviceName!.trim().isNotEmpty) {
+      final match = serviceDropdownData.firstWhere(
+            (e) => (e.serviceName ?? "").toLowerCase().trim() == serviceName!.toLowerCase().trim(),
+        orElse: () => ServiceDropdownData(serviceId: 0, serviceName: serviceName),
+      );
+      setCategory(match);
+      serviceController.text = match.serviceName ?? serviceName!;
+      step = 2;
+      notifyListeners();
+    }
   }
 
   // Methods
@@ -85,7 +171,6 @@ class NewJobNotifier extends BaseChangeNotifier {
 
     if (date != null) {
       final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(now));
-
       if (time != null) {
         final selected = DateTime(date.year, date.month, date.day, time.hour, time.minute);
         expectedDateTime = selected;
@@ -100,46 +185,149 @@ class NewJobNotifier extends BaseChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> submitServiceRequest(BuildContext context) async {
-    try {
-      if (!formKey.currentState!.validate()) {
-        return;
-      }
+  // ---------- NEW: chip interactions + step navigation ----------
+  void selectCategory(String category) {
+    chosenCategory = category;
+    chosenWorkType = null;
+    chosenSubWorkType = null;
+    step = 1;
+    notifyListeners();
+  }
 
-      // if (uploadedFile == null) {
-      //   ToastHelper.showInfo('Please upload a file');
-      //   return;
-      // }
+  void selectWorkType(String workType) {
+    chosenWorkType = workType;
+    chosenSubWorkType = null;
+    notifyListeners();
+  }
 
-      await apiCreateJob(context);
-    } catch (e, stackTrace) {
-      ToastHelper.showError('An error occurred. Please try again.');
-      print(e);
-      print(stackTrace);
+  void selectSubWorkType(String sub) {
+    chosenSubWorkType = sub;
+    notifyListeners();
+  }
+
+  void backStep() {
+    if (step > 0) {
+      step -= 1;
       notifyListeners();
     }
   }
 
-  //Service dropdown Api call
+  bool tryMapSelectionAndNext(BuildContext context) {
+    // from step 1 → step 2 mapping
+    if (step == 0 && chosenCategory == null) return false;
+
+    if (step == 1) {
+      // map to service before proceeding
+      final ok = _mapChipSelectionToService(context);
+      if (!ok) return false;
+    }
+
+    if (step < 2) {
+      step += 1;
+      notifyListeners();
+    }
+    return true;
+  }
+
+  List<String> currentWorkTypes() => workTypeMap[chosenCategory] ?? const ["General"];
+
+  List<String> currentSubWorkTypes() =>
+      autoRepairDetails[chosenWorkType] ?? const <String>["General"];
+
+  String composedServiceName() {
+    final parts = <String>[];
+    if (chosenCategory != null) parts.add(chosenCategory!);
+    if (chosenWorkType != null) parts.add(chosenWorkType!);
+    if (chosenSubWorkType != null) parts.add(chosenSubWorkType!);
+    return parts.join(" - ");
+  }
+
+  bool _mapChipSelectionToService(BuildContext context) {
+    final all = serviceDropdownData;
+    if (all.isEmpty) return false;
+
+    final candidates = <String>[
+      composedServiceName(),
+      if (chosenSubWorkType != null) chosenSubWorkType!,
+      if (chosenWorkType != null) chosenWorkType!,
+      if (chosenCategory != null) chosenCategory!,
+    ].where((s) => s.trim().isNotEmpty).toList();
+
+    ServiceDropdownData? match;
+
+    // 1) exact
+    for (final cand in candidates) {
+      match = all.firstWhere(
+            (e) => (e.serviceName ?? "").toLowerCase().trim() == cand.toLowerCase().trim(),
+        orElse: () => ServiceDropdownData(serviceId: 0),
+      );
+      if ((match.serviceId ?? 0) != 0) break;
+      match = null;
+    }
+
+    // 2) contains
+    if (match == null) {
+      for (final cand in candidates) {
+        final lc = cand.toLowerCase();
+        final found = all.firstWhere(
+              (e) => (e.serviceName ?? "").toLowerCase().contains(lc),
+          orElse: () => ServiceDropdownData(serviceId: 0),
+        );
+        if ((found.serviceId ?? 0) != 0) {
+          match = found;
+          break;
+        }
+      }
+    }
+
+    // 3) category keyword
+    if (match == null && chosenCategory != null) {
+      final token = chosenCategory!.split(' ').first;
+      final found = all.firstWhere(
+            (e) => (e.serviceName ?? "").toLowerCase().contains(token.toLowerCase()),
+        orElse: () => ServiceDropdownData(serviceId: 0),
+      );
+      if ((found.serviceId ?? 0) != 0) match = found;
+    }
+
+    if (match != null) {
+      setCategory(match);
+      serviceController.text = match.serviceName ?? composedServiceName();
+      return true;
+    }
+
+    ToastHelper.showInfo("Selected category/work not available. Please pick a different combination.");
+    return false;
+  }
+  // ---------- end NEW ----------
+
+  Future<void> submitServiceRequest(BuildContext context) async {
+    try {
+      if (!formKey.currentState!.validate()) return;
+      await apiCreateJob(context);
+    } catch (e, stackTrace) {
+      ToastHelper.showError('An error occurred. Please try again.');
+      debugPrint('$e\n$stackTrace');
+      notifyListeners();
+    }
+  }
+
   Future<void> apiServiceDropdown() async {
     try {
       final result = await CommonRepository.instance.apiServiceDropdown();
-
       if (result is List<ServiceDropdownData>) {
         serviceDropdownData = result;
-        if (serviceName != null) {
+        if (serviceName != null && serviceName!.isNotEmpty) {
           final matchedService = serviceDropdownData.firstWhere(
-                (service) {
-                  return service.serviceName == serviceName;
-                },
-            orElse: () => serviceDropdownData.first, // fallback to first
+                (service) => service.serviceName == serviceName,
+            orElse: () => serviceDropdownData.first,
           );
           setCategory(matchedService);
           serviceController.text = matchedService.serviceName ?? "";
         }
         notifyListeners();
       } else {
-        debugPrint("Unexpected result type from apiServiceDropDown");
+        debugPrint("Unexpected result type from apiServiceDropdown");
       }
     } catch (e) {
       debugPrint("Error in apiServiceDropdown: $e");
@@ -148,7 +336,7 @@ class NewJobNotifier extends BaseChangeNotifier {
 
   Future<void> apiCreateJob(BuildContext context) async {
     try {
-      // Build media list only if image is uploaded
+      // Media (optional)
       List<JobMediaList> mediaList = [];
       if (uploadedFile != null) {
         mediaList.add(
@@ -179,26 +367,19 @@ class NewJobNotifier extends BaseChangeNotifier {
         createdBy: "Sana",
         active: true,
         siteVisitRequired: siteVisitOption,
-        mediaList: mediaList, // empty if no file
+        mediaList: mediaList,
       );
 
       final result = await CustomerJobsRepository.instance.apiNewJob(request);
-
-      print("result");
-      print(result);
       await _handleCreatedJobSuccess(result, context);
     } catch (e) {
-      print("result error");
-      print(e);
       ToastHelper.showError('An error occurred. Please try again.');
       notifyListeners();
     }
   }
 
   Future<void> _handleCreatedJobSuccess(dynamic result, BuildContext context) async {
-
-    CommonResponse resultData = result as CommonResponse;
-
+    final resultData = result as CommonResponse;
     await apiUpdateJobStatus(context, AppStatus.jobInitiated.id, resultData.data);
 
     Navigator.pushNamed(
@@ -213,13 +394,10 @@ class NewJobNotifier extends BaseChangeNotifier {
     );
   }
 
-  Future<void> apiUpdateJobStatus(
-      BuildContext context,
-      int? statusId, int? jobId) async {
+  Future<void> apiUpdateJobStatus(BuildContext context, int? statusId, int? jobId) async {
     if (statusId == null) return;
     try {
       notifyListeners();
-
       final parsed = await CommonRepository.instance.apiUpdateJobStatus(
         UpdateJobStatusRequest(
           jobId: jobId ?? 0,
@@ -228,19 +406,13 @@ class NewJobNotifier extends BaseChangeNotifier {
           createdBy: userData?.name ?? "",
         ),
       );
-
-      if (parsed is CommonResponse && parsed.success == true) {
-
-      }
+      if (parsed is CommonResponse && parsed.success == true) {}
     } catch (e, stackTrace) {
-      print("❌ Error updating job status: $e");
-      print("Stack: $stackTrace");
-      // ToastHelper.showError('An error occurred. Please try again.');
+      debugPrint("❌ Error updating job status: $e\n$stackTrace");
     } finally {
       notifyListeners();
     }
   }
-
 
   Future<void> pickImageOrVideo() async {
     final file = await FileUploadHelper.pickImageOrVideo();
@@ -262,67 +434,25 @@ class NewJobNotifier extends BaseChangeNotifier {
     super.dispose();
   }
 
-  // Getters & Setters
+  // Getters & setters (notify on change)
   String? get selectedService => _selectedService;
-
-  set selectedService(String? value) {
-    if (_selectedService != value) {
-      _selectedService = value;
-      notifyListeners();
-    }
-  }
+  set selectedService(String? value) { if (_selectedService != value) { _selectedService = value; notifyListeners(); } }
 
   String? get selectedServiceId => _selectedServiceId;
-
-  set selectedServiceId(String? value) {
-    if (_selectedServiceId != value) {
-      _selectedServiceId = value;
-      notifyListeners();
-    }
-  }
+  set selectedServiceId(String? value) { if (_selectedServiceId != value) { _selectedServiceId = value; notifyListeners(); } }
 
   String? get selectedPriority => _selectedPriority;
-
-  set selectedPriority(String? value) {
-    if (_selectedPriority != value) {
-      _selectedPriority = value;
-      notifyListeners();
-    }
-  }
+  set selectedPriority(String? value) { if (_selectedPriority != value) { _selectedPriority = value; notifyListeners(); } }
 
   String? get selectedPriorityId => _selectedPriorityId;
-
-  set selectedPriorityId(String? value) {
-    if (_selectedPriorityId != value) {
-      _selectedPriorityId = value;
-      notifyListeners();
-    }
-  }
+  set selectedPriorityId(String? value) { if (_selectedPriorityId != value) { _selectedPriorityId = value; notifyListeners(); } }
 
   DateTime? get expectedDateTime => _expectedDateTime;
-
-  set expectedDateTime(DateTime? value) {
-    if (_expectedDateTime != value) {
-      _expectedDateTime = value;
-      notifyListeners();
-    }
-  }
+  set expectedDateTime(DateTime? value) { if (_expectedDateTime != value) { _expectedDateTime = value; notifyListeners(); } }
 
   File? get uploadedFile => _uploadedFile;
-
-  set uploadedFile(File? value) {
-    if (_uploadedFile != value) {
-      _uploadedFile = value;
-      notifyListeners();
-    }
-  }
+  set uploadedFile(File? value) { if (_uploadedFile != value) { _uploadedFile = value; notifyListeners(); } }
 
   String? get uploadedFileName => _uploadedFileName;
-
-  set uploadedFileName(String? value) {
-    if (_uploadedFileName != value) {
-      _uploadedFileName = value;
-      notifyListeners();
-    }
-  }
+  set uploadedFileName(String? value) { if (_uploadedFileName != value) { _uploadedFileName = value; notifyListeners(); } }
 }

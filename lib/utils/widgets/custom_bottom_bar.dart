@@ -1,10 +1,12 @@
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/utils/enums.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/screen_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -18,48 +20,47 @@ class CustomBottomNavBar extends StatelessWidget {
     required this.onTap,
   });
 
-  // Customer (tenant or owner)
+  // Icons stay the same
   final List<IconData> _customerIcons = [
     LucideIcons.layoutDashboard,
     LucideIcons.search,
     LucideIcons.brushCleaning,
   ];
-
-  final List<String> _customerLabels = [
-    "Dashboard",
-    "Explore",
-    "Jobs",
-  ];
-
-  // Vendor
   final List<IconData> _vendorIcons = [
     LucideIcons.layoutDashboard,
     LucideIcons.badgePercent,
     LucideIcons.brushCleaning,
   ];
 
-  final List<String> _vendorLabels = [
-    "Dashboard",
-    "Quotation",
-    "Jobs",
-  ];
-
   bool get isCustomer => userRole == UserRole.tenant || userRole == UserRole.owner;
-
-  List<IconData> get _icons => isCustomer ? _customerIcons : _vendorIcons;
-  List<String> get _labels => isCustomer ? _customerLabels : _vendorLabels;
 
   @override
   Widget build(BuildContext context) {
+    // Localized labels
+    final l = context.locale;
+    final customerLabels = <String>[
+      l.common_dashboard,
+      l.nav_explore,
+      l.nav_jobs,
+    ];
+    final vendorLabels = <String>[
+      l.common_dashboard,
+      l.nav_quotation,
+      l.nav_jobs,
+    ];
+
+    final icons = isCustomer ? _customerIcons : _vendorIcons;
+    final labels = isCustomer ? customerLabels : vendorLabels;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: AppColors.white,
-        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
       ),
       height: 70,
       child: Row(
-        children: List.generate(_icons.length, (index) {
+        children: List.generate(icons.length, (index) {
           final bool isSelected = index == currentIndex;
           return Expanded(
             child: Center(
@@ -99,36 +100,23 @@ class CustomBottomNavBar extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              _icons[index],
-                              size: isSelected ? ScreenSize.width < 380 ? 18 : 22 : ScreenSize.width < 380 ? 18 : 22,
+                              icons[index],
+                              size: ScreenSize.width < 380 ? 18 : 22,
                               color: isSelected ? AppColors.white : AppColors.textPrimary,
                             ),
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 300),
                               transitionBuilder: (child, animation) =>
-                                  FadeTransition(
-                                    opacity: animation,
-                                    child: child,
-                                  ),
-                              child: isSelected
-                                  ? Padding(
-                                key: ValueKey(index),
+                                  FadeTransition(opacity: animation, child: child),
+                              child: Padding(
+                                key: ValueKey('${isSelected}_$index'),
                                 padding: const EdgeInsets.only(left: 6),
                                 child: Text(
-                                  _labels[index],
-                                  style: AppFonts.text12.semiBold.white.style.copyWith(
-                                    fontSize: ScreenSize.width < 380 ? 10 : 12,
-                                  ),
-                                ),
-                              )
-                                  : Padding(
-                                key: ValueKey(index),
-                                padding: const EdgeInsets.only(left: 6),
-                                child: Text(
-                                  _labels[index],
-                                  style: AppFonts.text12.semiBold.style.copyWith(
-                                    fontSize: ScreenSize.width < 380 ? 10 : 12,
-                                  ),
+                                  labels[index],
+                                  style: (isSelected
+                                      ? AppFonts.text12.semiBold.white.style
+                                      : AppFonts.text12.semiBold.style)
+                                      .copyWith(fontSize: ScreenSize.width < 380 ? 10 : 12),
                                 ),
                               ),
                             ),

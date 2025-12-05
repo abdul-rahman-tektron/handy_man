@@ -117,18 +117,18 @@ class VendorRegistrationTradingScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text("Trading Details", style: AppFonts.text24.semiBold.style),
+          Text(context.locale.vendor_trading_title, style: AppFonts.text24.semiBold.style),
           20.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.tradeLicenseIdController,
-            fieldName: "Trade License number",
+            fieldName: context.locale.vendor_trade_license_number_label,
             keyboardType: TextInputType.number,
             validator: (value) => Validations.validateTradeLicense(context, value),
           ),
           15.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.tradeLicenseExpiryDateController,
-            fieldName: "Trade License Expiry Date",
+            fieldName: context.locale.vendor_trade_license_expiry_label,
             keyboardType: TextInputType.datetime,
             initialDate: DateTime.now(),
             validator: (value) => Validations.validateTradeLicenseExpiry(context, value),
@@ -141,12 +141,12 @@ class VendorRegistrationTradingScreen extends StatelessWidget {
                 child: Text(
                   vendorRegistrationNotifier.uploadedLicenseFile != null
                       ? vendorRegistrationNotifier.uploadedFileName ?? ""
-                      : 'No file selected',
+                      : context.locale.common_no_file_selected,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               CustomUploadButton(
-                text: "Upload",
+                text: context.locale.common_upload,
                 backgroundColor: AppColors.background,
                 icon: LucideIcons.paperclip,
                 textStyle: AppFonts.text14.regular.style,
@@ -158,7 +158,7 @@ class VendorRegistrationTradingScreen extends StatelessWidget {
           ),
           40.verticalSpace,
           CustomButton(
-            text: context.locale.next,
+            text: context.locale.common_next,
             onPressed: () {
               if(addressKey.currentState!.validate()) {
                 vendorRegistrationNotifier.nextStep();
@@ -178,9 +178,6 @@ class VendorRegistrationTradingScreen extends StatelessWidget {
 
       registrationNotifier.uploadedFileName = file.path.split('/').last;
 
-      print(file.path.split('/').last);
-      print(registrationNotifier.uploadedFileName);
-      print("registrationNotifier.uploadedFileName");
       registrationNotifier.notifyListeners();
     });
   }
@@ -188,11 +185,11 @@ class VendorRegistrationTradingScreen extends StatelessWidget {
   Widget _alreadyHaveAnAccount(BuildContext context) {
     return Text.rich(
       TextSpan(
-        text: "Already have an account? ",
+        text: context.locale.vendor_bank_already_account,
         style: AppFonts.text16.regular.black.style,
         children: [
           TextSpan(
-            text: "Sign in",
+            text: context.locale.vendor_bank_sign_in,
             style: AppFonts.text16.semiBold.black.style,
             recognizer: TapGestureRecognizer()..onTap = () {
               Navigator.of(rootNavigator: true, context).pop();

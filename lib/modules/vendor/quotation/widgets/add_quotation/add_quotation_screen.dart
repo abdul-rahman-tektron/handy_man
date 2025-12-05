@@ -75,6 +75,7 @@ class AddQuotationScreen extends StatelessWidget {
           children: [
             buildTitle(context, addQuotationNotifier),
             buildCustomerInfo(context, addQuotationNotifier),
+            buildRequestedDateChangeSection(context, addQuotationNotifier),
             if (!(isSiteVisit ?? false) && !(isResend ?? false)) Divider(),
             if (!(isSiteVisit ?? false) && !(isResend ?? false))
               buildSiteVisitRequest(context, addQuotationNotifier),
@@ -155,14 +156,14 @@ class AddQuotationScreen extends StatelessWidget {
           ),
           5.verticalSpace,
           Text(
-            "Requested Date: ${addQuotationNotifier.jobDetail.expectedDate?.formatFullDateTime() ?? "00/00/0000"}",
+            context.locale.requestedDate(addQuotationNotifier.jobDetail.expectedDate?.formatFullDateTime() ?? "00/00/0000"),
             style: AppFonts.text14.regular.style,
           ),
           10.verticalSpace,
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: 'Priority: ', style: AppFonts.text14.regular.style),
+                TextSpan(text: "${context.locale.common_priority}: ", style: AppFonts.text14.regular.style),
                 TextSpan(
                   text: addQuotationNotifier.jobDetail.priority ?? "None",
                   style:
@@ -194,16 +195,130 @@ class AddQuotationScreen extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: "Job Description: ",
+                  text: "${context.locale.common_job_description} ",
                   style: AppFonts.text14.semiBold.style, // Bold for "Remarks:"
                 ),
                 TextSpan(
-                  text: addQuotationNotifier.jobDetail.remarks ?? "Not Added",
+                  text: addQuotationNotifier.jobDetail.remarks ?? context.locale.common_not_added,
                   style: AppFonts.text14.regular.style, // Regular for content
                 ),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildRequestedDateChangeSection(
+      BuildContext context,
+      AddQuotationNotifier notifier,
+      ) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 5.0),
+      width: double.infinity,
+      decoration: AppStyles.commonDecoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header + toggle
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  "Change Requested Date",
+                  style: AppFonts.text14.semiBold.style,
+                ),
+              ),
+              Transform.scale(
+                scale: 0.8,
+                child: Switch(
+                  padding: EdgeInsets.zero,
+                  activeColor: AppColors.primary,
+                  thumbColor: WidgetStateProperty.all(AppColors.white),
+                  trackColor: WidgetStateProperty.resolveWith((states) {
+                    if (!notifier.isChangeRequestedDateEnabled) return AppColors.primary.withOpacity(0.3);
+                    return AppColors.primary;
+                  }),
+                  trackOutlineColor: WidgetStateProperty.all(AppColors.white),
+                  value: notifier.isChangeRequestedDateEnabled,
+                  onChanged: (value) => notifier.toggleChangeRequestedDate(value),
+                ),
+              ),
+            ],
+          ),
+
+          if (notifier.isChangeRequestedDateEnabled) ...[
+            10.verticalSpace,
+
+            // New Requested Date
+            CustomTextField(
+              controller: notifier.dateChangeController,
+              fieldName: "New Requested Date",
+              hintText: "Select Date",
+              keyboardType: TextInputType.datetime,
+              titleVisibility: true,
+            ),
+            // InkWell(
+            //   onTap: () async {
+            //     final now = DateTime.now();
+            //     final initialDate = notifier.changedRequestedDate ?? now;
+            //     final picked = await showDatePicker(
+            //       context: context,
+            //       initialDate: initialDate,
+            //       firstDate: now,
+            //       lastDate: now.add(const Duration(days: 365)),
+            //     );
+            //
+            //     if (picked != null) {
+            //       notifier.setChangedRequestedDate(picked);
+            //     }
+            //   },
+            //   child: Container(
+            //     padding:
+            //     const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            //     decoration: BoxDecoration(
+            //       color: AppColors.white,
+            //       borderRadius: BorderRadius.circular(8),
+            //       border: Border.all(
+            //         color: AppColors.primary.withOpacity(0.2),
+            //         width: 1,
+            //       ),
+            //     ),
+            //     child: Row(
+            //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //       children: [
+            //         Text(
+            //           notifier.changedRequestedDate != null
+            //               ? notifier.changedRequestedDate!
+            //               .formatFullDateTime() // you already use this extension
+            //               : "Select date",
+            //           style: AppFonts.text14.regular.style,
+            //         ),
+            //         Icon(
+            //           LucideIcons.calendar,
+            //           size: 18,
+            //           color: AppColors.primary,
+            //         ),
+            //       ],
+            //     ),
+            //   ),
+            // ),
+
+            15.verticalSpace,
+
+            // Reason
+            CustomTextField(
+              controller: notifier.dateChangeReasonController,
+              isMaxLines: true,
+              fieldName: "Reason for change",
+              hintText: "Explain why you are requesting a date change",
+              titleVisibility: true,
+            ),
+            12.verticalSpace,
+          ],
         ],
       ),
     );
@@ -306,9 +421,9 @@ class AddQuotationScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // --- Material Section ---
-          Text("Material Details", style: AppFonts.text16.semiBold.style),
+          Text(context.locale.quotation_material_title, style: AppFonts.text16.semiBold.style),
           8.verticalSpace,
-          _buildQuotationTable(notifier, QuotationItemType.material),
+          _buildQuotationTable(context, notifier, QuotationItemType.material),
 
           10.verticalSpace,
           CustomButton(
@@ -321,15 +436,15 @@ class AddQuotationScreen extends StatelessWidget {
             backgroundColor: AppColors.white,
             icon: LucideIcons.plus,
             onPressed: () => notifier.addItem(type: QuotationItemType.material),
-            text: 'Add Material Row',
+            text: context.locale.quotation_add_material_row,
           ),
 
           25.verticalSpace,
 
           // --- Service Section ---
-          Text("Service Details", style: AppFonts.text16.semiBold.style),
+          Text(context.locale.quotation_service_title, style: AppFonts.text16.semiBold.style),
           8.verticalSpace,
-          _buildQuotationTable(notifier, QuotationItemType.service),
+          _buildQuotationTable(context, notifier, QuotationItemType.service),
 
           10.verticalSpace,
           CustomButton(
@@ -342,14 +457,14 @@ class AddQuotationScreen extends StatelessWidget {
             backgroundColor: AppColors.white,
             icon: LucideIcons.plus,
             onPressed: () => notifier.addItem(type: QuotationItemType.service),
-            text: 'Add Service Row',
+            text: context.locale.quotation_add_service_row,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildQuotationTable(AddQuotationNotifier notifier, QuotationItemType type) {
+  Widget _buildQuotationTable(BuildContext context, AddQuotationNotifier notifier, QuotationItemType type) {
     final filteredItems = notifier.quotationItems.where((item) => item.type == type).toList();
 
     return Column(
@@ -360,18 +475,18 @@ class AddQuotationScreen extends StatelessWidget {
             // Description: largest
             Expanded(
               flex: 4, // bigger space
-              child: Text("Description", style: AppFonts.text14.semiBold.style),
+              child: Text(context.locale.quotation_table_description, style: AppFonts.text14.semiBold.style),
             ),
             5.horizontalSpace,
 
             if (type == QuotationItemType.material)
-              Expanded(flex: 2, child: Text("Qty", style: AppFonts.text14.semiBold.style)),
+              Expanded(flex: 2, child: Text(context.locale.quotation_table_qty, style: AppFonts.text14.semiBold.style)),
             if (type == QuotationItemType.material) 5.horizontalSpace,
 
             Expanded(
               flex: 3, // slightly smaller than description
               child: Text(
-                type == QuotationItemType.material ? "Unit Price" : "Charges",
+                type == QuotationItemType.material ? context.locale.quotation_table_unit_price : context.locale.quotation_table_charges,
                 style: AppFonts.text14.semiBold.style,
               ),
             ),
@@ -379,7 +494,7 @@ class AddQuotationScreen extends StatelessWidget {
 
             Expanded(
               flex: 2, // smaller for total
-              child: Text("Total", style: AppFonts.text14.semiBold.style),
+              child: Text(context.locale.quotation_table_total, style: AppFonts.text14.semiBold.style),
             ),
             SizedBox(width: 20),
           ],
@@ -451,8 +566,8 @@ class AddQuotationScreen extends StatelessWidget {
       child: CustomTextField(
         controller: notifier.notesController,
         isMaxLines: true,
-        fieldName: "Notes",
-        hintText: "Add any additional notes here",
+        fieldName: context.locale.quotation_notes_label,
+        hintText: context.locale.quotation_notes_hint,
         titleVisibility: false,
       ),
     );
@@ -467,10 +582,10 @@ class AddQuotationScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _priceRow("Subtotal", "AED ${notifier.subTotal.toStringAsFixed(2)}"),
-          _priceRow("VAT (5%)", "AED ${notifier.vat.toStringAsFixed(2)}"),
+          _priceRow(context.locale.price_subtotal, "AED ${notifier.subTotal.toStringAsFixed(2)}"),
+          _priceRow(context.locale.price_vat_with_rate, "AED ${notifier.vat.toStringAsFixed(2)}"),
           Divider(thickness: 1),
-          _priceRow("Grand Total", "AED ${notifier.grandTotal.toStringAsFixed(2)}", isBold: true),
+          _priceRow(context.locale.price_grand_total, "AED ${notifier.grandTotal.toStringAsFixed(2)}", isBold: true),
         ],
       ),
     );
@@ -480,7 +595,7 @@ class AddQuotationScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(15.0),
       child: CustomButton(
-        text: "Submit Quotation",
+        text: context.locale.submit_quotation_button,
         onPressed: () async {
           await notifier.submitQuotation(context);
         },

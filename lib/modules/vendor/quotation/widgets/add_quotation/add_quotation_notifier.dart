@@ -28,6 +28,8 @@ class AddQuotationNotifier extends BaseChangeNotifier {
   QuotationResponseDetailResponse _quotationDetail = QuotationResponseDetailResponse();
 
   final TextEditingController notesController = TextEditingController();
+  final TextEditingController dateChangeController = TextEditingController();
+  final TextEditingController dateChangeReasonController = TextEditingController();
 
   double get subTotal =>
       quotationItems.fold(0, (sum, item) => sum + item.lineTotal);
@@ -35,6 +37,20 @@ class AddQuotationNotifier extends BaseChangeNotifier {
   double get vat => subTotal * 0.05;
 
   double get grandTotal => subTotal + vat;
+
+  bool isChangeRequestedDateEnabled = false;
+  DateTime? changedRequestedDate;
+
+
+  void toggleChangeRequestedDate(bool value) {
+    isChangeRequestedDateEnabled = value;
+    notifyListeners();
+  }
+
+  void setChangedRequestedDate(DateTime date) {
+    changedRequestedDate = date;
+    notifyListeners();
+  }
 
   AddQuotationNotifier() {
     runWithLoadingVoid(() => initializeData());
@@ -241,6 +257,8 @@ class AddQuotationNotifier extends BaseChangeNotifier {
       item.dispose();
     }
     notesController.dispose();
+    dateChangeReasonController.dispose();
+    dateChangeController.dispose();
     super.dispose();
   }
 

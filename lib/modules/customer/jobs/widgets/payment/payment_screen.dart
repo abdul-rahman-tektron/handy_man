@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:handy_man/core/model/customer/payment/payment_detail_response.dart';
 import 'package:handy_man/modules/customer/jobs/widgets/payment/payment_notifier.dart';
 import 'package:handy_man/res/colors.dart';
@@ -5,6 +6,7 @@ import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/styles.dart';
 import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/common_utils.dart';
+import 'package:handy_man/utils/helpers/toast_helper.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
 import 'package:handy_man/utils/widgets/custom_checkbox.dart';
@@ -77,12 +79,12 @@ class PaymentScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text("Service Details", style: AppFonts.text16.semiBold.style)),
+              Expanded(child: Text(context.locale.payment_service_details, style: AppFonts.text16.semiBold.style)),
               Text("#${jobId.toString()}", style: AppFonts.text14.regular.style),
             ],
           ),
           10.verticalSpace,
-          _infoRow("Service Name", notifier.paymentDetail.job?.serviceName ?? ""),
+          _infoRow(context.locale.common_service_name, notifier.paymentDetail.job?.serviceName ?? ""),
           _infoRow("Assigned", notifier.paymentDetail.vendor?.name ?? ""),
           10.verticalSpace,
           _iconLabelRow(
@@ -165,7 +167,7 @@ class PaymentScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Price Breakdown", style: AppFonts.text16.semiBold.style),
+          Text(context.locale.payment_price_breakdown, style: AppFonts.text16.semiBold.style),
           10.verticalSpace,
 
           // Each line shows pre-VAT using qty==0 rule
@@ -180,11 +182,11 @@ class PaymentScreen extends StatelessWidget {
 
           const Divider(),
 
-          _infoPriceRow("Subtotal", money(subTotal)),
-          _infoPriceRow("VAT",      money(vatTotal)),
+          _infoPriceRow(context.locale.payment_subtotal, money(subTotal)),
+          _infoPriceRow(context.locale.payment_vat, money(vatTotal)),
 
           const Divider(),
-          _infoPriceRow("TOTAL",    money(grand)),
+          _infoPriceRow(context.locale.payment_total, money(grand)),
         ],
       ),
     );
@@ -216,7 +218,7 @@ class PaymentScreen extends StatelessWidget {
           Expanded(
             child: CustomTextField(
               controller: notifier.promoCodeController,
-              fieldName: "Promo Code",
+              fieldName: context.locale.payment_promo_code,
               skipValidation: true,
             ),
           ),
@@ -228,7 +230,7 @@ class PaymentScreen extends StatelessWidget {
             backgroundColor: AppColors.white,
             borderColor: AppColors.secondary,
             textStyle: AppFonts.text14.regular.style,
-            text: "Apply",
+            text: context.locale.payment_apply,
             height: 50,
           ),
         ],
@@ -242,7 +244,7 @@ class PaymentScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Payment Method", style: AppFonts.text16.semiBold.style),
+          Text(context.locale.payment_method, style: AppFonts.text16.semiBold.style),
           15.verticalSpace,
 
           Column(
@@ -285,44 +287,160 @@ class PaymentScreen extends StatelessWidget {
   }
 
   Widget buildCardDetails(BuildContext context, PaymentNotifier notifier) {
+    String _cardTypeLabel(CardType type) {
+      switch (type) {
+        case CardType.visa:
+          return "VISA";
+        case CardType.masterCard:
+          return "MasterCard";
+        case CardType.americanExpress:
+          return "American Express";
+        case CardType.discover:
+          return "Discover";
+        case CardType.unknown:
+        default:
+          return "";
+      }
+    }
+
+    final cardTypeLabel = _cardTypeLabel(notifier.cardType);
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 8.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Card Details", style: AppFonts.text16.semiBold.style),
-          15.verticalSpace,
-          CustomTextField(
-            controller: notifier.cardNumberController,
-            fieldName: "Card Number",
-            skipValidation: true,
+          Text(
+            context.locale.payment_card_details,
+            style: AppFonts.text16.semiBold.style,
           ),
-          10.verticalSpace,
+          15.verticalSpace,
+
+          // Card number + card type
           Row(
             children: [
               Expanded(
                 child: CustomTextField(
-                  controller: notifier.expiryDateController,
-                  fieldName: "Expiry Date",
+                  controller: notifier.cardNumberController,
+                  fieldName: context.locale.payment_card_number,
                   skipValidation: true,
+                  keyboardType: TextInputType.number,
+                  hintText: "XXXX XXXX XXXX XXXX",
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(19),
+                    CardNumberInputFormatter(),
+                  ],
+                  onChanged: (value) => notifier.onCardNumberChanged(value),
+                ),
+              ),
+              if (cardTypeLabel.isNotEmpty) ...[
+                10.horizontalSpace,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.primary.withOpacity(0.4),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Text(
+                    cardTypeLabel,
+                    style: AppFonts.text12.medium.style,
+                  ),
+                ),
+              ],
+            ],
+          ),
+
+          if (notifier.cardNumberError != null) ...[
+            4.verticalSpace,
+            Text(
+              notifier.cardNumberError!,
+              style: AppFonts.text12.regular.style.copyWith(color: AppColors.error),
+            ),
+          ],
+
+          10.verticalSpace,
+
+          Row(
+            children: [
+              // Expiry date: MM/YY with auto "/"
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CustomTextField(
+                      controller: notifier.expiryDateController,
+                      fieldName: context.locale.payment_expiry_date,
+                      hintText: 'MM/YY',
+                      skipValidation: true,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        ExpiryDateTextInputFormatter(),
+                      ],
+                      onChanged: (value) => notifier.onExpiryChanged(value),
+                    ),
+                    if (notifier.expiryError != null) ...[
+                      4.verticalSpace,
+                      Text(
+                        notifier.expiryError!,
+                        style: AppFonts.text12.regular.style.copyWith(color: AppColors.error),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               10.horizontalSpace,
+
+              // CVV: numeric, 3–4 digits, masked as ***
               Expanded(
-                child: CustomTextField(
-                  controller: notifier.cvvController,
-                  fieldName: "CVV",
-                  skipValidation: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CustomTextField(
+                      controller: notifier.cvvController,
+                      fieldName: context.locale.payment_cvv,
+                      hintText: "***",
+                      skipValidation: true,
+                      keyboardType: TextInputType.number,
+                      onChanged: (value) {
+                        // store real digits
+                        final digits = value.replaceAll('*', '');
+                        notifier.realCvv = digits;
+                        notifier.onCvvChanged(value);
+                      },
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(4),
+                        CvvMaskInputFormatter(),
+                      ],
+                    ),
+                    if (notifier.cvvError != null) ...[
+                      4.verticalSpace,
+                      Text(
+                        notifier.cvvError!,
+                        style: AppFonts.text12.regular.style.copyWith(color: AppColors.error),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
           ),
+
           10.verticalSpace,
+
+          // Cardholder name
           CustomTextField(
             controller: notifier.cardHolderNameController,
-            fieldName: "Cardholder Name",
+            fieldName: context.locale.payment_cardholder_name,
             skipValidation: true,
           ),
+
           15.verticalSpace,
           // GestureDetector(
           //   onTap: () => notifier.toggleSaveCard(),
@@ -357,10 +475,10 @@ class PaymentScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Contact Info", style: AppFonts.text16.semiBold.style),
+          Text(context.locale.payment_contact_info, style: AppFonts.text16.semiBold.style),
           10.verticalSpace,
-          _infoRow("Phone Number", notifier.paymentDetail.vendor?.phone ?? ""),
-          _infoRow("Email Address", notifier.paymentDetail.vendor?.email ?? ""),
+          _infoRow(context.locale.payment_phone_number, notifier.paymentDetail.vendor?.phone ?? ""),
+          _infoRow(context.locale.payment_email_address, notifier.paymentDetail.vendor?.email ?? ""),
         ],
       ),
     );
@@ -370,13 +488,13 @@ class PaymentScreen extends StatelessWidget {
     final isExpanded = notifier.isTermsExpanded;
 
     final termsList = [
-      "By proceeding, you authorize us to charge the displayed amount to your selected payment method.",
-      "All payments are final and non-refundable unless required by applicable law.",
+      context.locale.payment_terms_1,
+      context.locale.payment_terms_2,
       // "If you choose to save your card, your details will be securely encrypted and stored in compliance with PCI-DSS standards.",
-      "Service fulfillment is subject to availability and scheduling constraints.",
-      "We are not responsible for delays or interruptions caused by factors beyond our control (e.g., technical issues, third-party providers).",
-      "Your contact details may be used solely for transactional communication and service updates.",
-      "By completing this payment, you acknowledge that you have read and agreed to these Terms & Conditions.",
+      context.locale.payment_terms_3,
+      context.locale.payment_terms_4,
+      context.locale.payment_terms_5,
+      context.locale.payment_terms_6,
     ];
 
     final visibleItems = isExpanded ? termsList : termsList.take(3);
@@ -404,7 +522,7 @@ class PaymentScreen extends StatelessWidget {
           InkWell(
             onTap: notifier.toggleTermsExpanded,
             child: Text(
-              isExpanded ? "Show less" : "Show more",
+              isExpanded ? context.locale.payment_show_less : context.locale.payment_show_more,
               style: AppFonts.text14.medium.style.copyWith(color: AppColors.primary),
             ),
           ),
@@ -427,10 +545,94 @@ class PaymentScreen extends StatelessWidget {
       child: CustomButton(
         isLoading: notifier.isLoading,
         onPressed: () async {
+          if (notifier.selectedPaymentMethod?.isCard ?? false) {
+            if (!notifier.validateCardForm()) {
+              ToastHelper.showError("Please fix card details"); // or your existing toast/snackbar helper
+              return;
+            }
+          }
+
           notifier.apiCreatePayment(context, overrideGrandTotal: grand.toDouble());
         },
-        text: "PAY ${money(grand)}",
+        text: context.locale.payment_pay_cta(money(grand)),
       ),
+    );
+  }
+}
+
+
+class ExpiryDateTextInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
+    var text = newValue.text.replaceAll('/', '');
+
+    if (text.length > 4) {
+      text = text.substring(0, 4);
+    }
+
+    String formatted = text;
+    if (text.length >= 3) {
+      formatted = text.substring(0, 2) + '/' + text.substring(2);
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
+class CardNumberInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    String digitsOnly = newValue.text.replaceAll(' ', '');
+
+    if (digitsOnly.length > 16) {
+      digitsOnly = digitsOnly.substring(0, 16);
+    }
+
+    // Group into 4-digit blocks
+    StringBuffer buffer = StringBuffer();
+    for (int i = 0; i < digitsOnly.length; i++) {
+      buffer.write(digitsOnly[i]);
+      if ((i + 1) % 4 == 0 && i + 1 != digitsOnly.length) {
+        buffer.write(' ');
+      }
+    }
+
+    final formatted = buffer.toString();
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
+class CvvMaskInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
+    final oldLen = oldValue.text.length;
+    final newLen = newValue.text.length;
+
+    int desiredLen = oldLen;
+    if (newLen > oldLen) {
+      desiredLen = (oldLen + 1).clamp(0, 4);
+    } else if (newLen < oldLen) {
+      desiredLen = (oldLen - 1).clamp(0, 4);
+    }
+
+    final masked = "*" * desiredLen;
+    return TextEditingValue(
+      text: masked,
+      selection: TextSelection.collapsed(offset: masked.length),
     );
   }
 }

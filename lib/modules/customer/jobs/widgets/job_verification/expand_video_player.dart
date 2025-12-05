@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:handy_man/modules/customer/jobs/widgets/job_verification/job_verification_notifier.dart';
 import 'package:handy_man/res/images.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/loader.dart';
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
@@ -123,7 +124,7 @@ class CompareImagesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Compare Images')),
+      appBar: AppBar(title: Text(context.locale.compareImages)),
       body: Column(
         children: [
           Expanded(

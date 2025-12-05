@@ -7,6 +7,7 @@ import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/styles.dart';
 import 'package:handy_man/utils/enums.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/loader.dart';
 import 'package:handy_man/utils/helpers/screen_size.dart';
 import 'package:handy_man/utils/router/routes.dart';
@@ -48,7 +49,7 @@ class ExploreScreen extends StatelessWidget {
                   Expanded(
                     child: CustomTextField(
                       controller: exploreNotifier.searchController,
-                      fieldName: "Search",
+                      fieldName: context.locale.search,
                       prefix: Icon(LucideIcons.search),
                       skipValidation: true,
                     ),
@@ -88,9 +89,9 @@ class ExploreScreen extends StatelessWidget {
                       return const Center(child: LottieLoader());
                     } else if (exploreNotifier.exploreServices.isEmpty) {
                       // ✅ Empty state text
-                      return const Center(
+                      return Center(
                         child: Text(
-                          "No jobs found",
+                          context.locale.noJobsFound,
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                         ),
                       );
@@ -143,7 +144,7 @@ class ExploreScreen extends StatelessWidget {
                     children: [
                       const Icon(LucideIcons.funnel),
                       SizedBox(width: 10),
-                      Text("Filter Services", style: AppFonts.text16.semiBold.style),
+                      Text(context.locale.filterServices, style: AppFonts.text16.semiBold.style),
                     ],
                   ),
                 ),
@@ -155,7 +156,7 @@ class ExploreScreen extends StatelessWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      child: Text("Sort By", style: AppFonts.text14.medium.style),
+                      child: Text(context.locale.sortBy, style: AppFonts.text14.medium.style),
                     ),
                     SizedBox(height: 10),
                     SingleChildScrollView(
@@ -205,8 +206,8 @@ class ExploreScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: CustomSearchDropdown<ServiceDropdownData>(
-                    fieldName: "Category",
-                    hintText: "Select Category",
+                    fieldName: context.locale.category,
+                    hintText: context.locale.selectCategory,
                     controller: exploreNotifier.serviceController,
                     items: exploreNotifier.serviceDropdownData,
                     currentLang: 'en',
@@ -228,7 +229,7 @@ class ExploreScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: Text(
-                        "Price Range: AED ${selectedPriceRange.start.toInt()} - ${selectedPriceRange.end.toInt()}",
+                        context.locale.priceRangeWithAed(selectedPriceRange.start.toInt(), selectedPriceRange.end.toInt()),
                         style: AppFonts.text14.medium.style,
                       ),
                     ),
@@ -258,9 +259,9 @@ class ExploreScreen extends StatelessWidget {
                     spacing: 10,
                     children: DistanceFilter.values.map((filter) {
                       final text = {
-                        DistanceFilter.near1Km: 'Near 1km',
-                        DistanceFilter.near5Km: 'Near 5km',
-                        DistanceFilter.near10Km: 'Near 10km',
+                        DistanceFilter.near1Km: context.locale.near1km,
+                        DistanceFilter.near5Km: context.locale.near5km,
+                        DistanceFilter.near10Km: context.locale.near10km,
                       }[filter]!;
 
                       final isSelected = selectedDistance == filter;
@@ -302,7 +303,7 @@ class ExploreScreen extends StatelessWidget {
                             // Sorting is already updated on chip tap in this UI
                             Navigator.pop(context);
                           },
-                          text: "Apply Filter",
+                          text: context.locale.applyFilter,
                         ),
                       ),
                       SizedBox(width: 10),
@@ -316,7 +317,7 @@ class ExploreScreen extends StatelessWidget {
                             exploreNotifier.clearFilters();
                             Navigator.pop(context);
                           },
-                          text: "Clear",
+                          text: context.locale.clear,
                         ),
                       ),
                     ],

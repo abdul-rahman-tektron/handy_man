@@ -114,7 +114,7 @@ class VendorRegistrationAddressScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text("Address Details", style: AppFonts.text24.semiBold.style),
+          Text(context.locale.registration_address_title, style: AppFonts.text24.semiBold.style),
           20.verticalSpace,
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -122,7 +122,7 @@ class VendorRegistrationAddressScreen extends StatelessWidget {
               Expanded(
                 child: CustomTextField(
                   controller: vendorRegistrationNotifier.addressController,
-                  fieldName: "Address",
+                  fieldName: context.locale.common_address,
                   showAsterisk: true,
                   validator: (value) => Validations.validateAddress(context, value),
                 ),
@@ -153,20 +153,20 @@ class VendorRegistrationAddressScreen extends StatelessWidget {
           15.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.buildingController,
-            fieldName: "Building",
+            fieldName: context.locale.common_building,
             showAsterisk: true,
             validator: (value) => Validations.validateBuilding(context, value),
           ),
           15.verticalSpace,
           CustomTextField(
             controller: vendorRegistrationNotifier.blockController,
-            fieldName: "Block",
+            fieldName: context.locale.common_block,
             showAsterisk: true,
             validator: (value) => Validations.validateBlock(context, value),
           ),
           40.verticalSpace,
           CustomButton(
-            text: context.locale.next,
+            text: context.locale.common_next,
             onPressed: () {
               if(addressKey.currentState!.validate()) {
                 vendorRegistrationNotifier.nextStep();

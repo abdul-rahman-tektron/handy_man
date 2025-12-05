@@ -103,12 +103,12 @@ class CustomerRegistrationPersonalScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _buildTitleSection(),
+          _buildTitleSection(context),
           20.verticalSpace,
           _buildFormFields(context, customerChangeNotifier),
           40.verticalSpace,
           CustomButton(
-            text: context.locale.next,
+            text: context.locale.common_next,
             onPressed: () {
               if (_personalKey.currentState!.validate()) {
                 customerChangeNotifier.nextStep();
@@ -122,12 +122,12 @@ class CustomerRegistrationPersonalScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTitleSection() {
+  Widget _buildTitleSection(BuildContext context) {
     return Column(
       children: [
-        Text("Create Your Account", style: AppFonts.text24.semiBold.style),
+        Text(context.locale.registration_create_account_title, style: AppFonts.text24.semiBold.style),
         5.verticalSpace,
-        Text("One account, endless possibilities.", textAlign: TextAlign.center, style: AppFonts.text16.regular.style),
+        Text(context.locale.registration_create_account_subtitle, textAlign: TextAlign.center, style: AppFonts.text16.regular.style),
       ],
     );
   }
@@ -137,28 +137,28 @@ class CustomerRegistrationPersonalScreen extends StatelessWidget {
       children: [
         CustomTextField(
           controller: customerChangeNotifier.nameController,
-          fieldName: context.locale.fullName,
+          fieldName: context.locale.common_full_name,
           showAsterisk: true,
           validator: (value) => Validations.validateName(context, value),
         ),
         15.verticalSpace,
         CustomTextField(
           controller: customerChangeNotifier.emailController,
-          fieldName: context.locale.email,
+          fieldName: context.locale.common_email,
           showAsterisk: true,
           validator: (value) => Validations.validateEmail(context, value),
         ),
         15.verticalSpace,
         CustomTextField(
           controller: customerChangeNotifier.userIdController,
-          fieldName: "User ID",
+          fieldName: context.locale.common_user_id,
           showAsterisk: true,
           validator: (value) => Validations.validateUserID(context, value),
         ),
         15.verticalSpace,
         CustomTextField(
           controller: customerChangeNotifier.mobileController,
-          fieldName: context.locale.mobileNumber,
+          fieldName: context.locale.common_mobile_number,
           showAsterisk: true,
           keyboardType: TextInputType.phone,
           validator: (value) => Validations.validateMobile(context, value),
@@ -166,7 +166,7 @@ class CustomerRegistrationPersonalScreen extends StatelessWidget {
         15.verticalSpace,
         CustomTextField(
           controller: customerChangeNotifier.passwordController,
-          fieldName: context.locale.password,
+          fieldName: context.locale.common_password,
           showAsterisk: true,
           isPassword: true,
           validator: (value) => Validations.validatePassword(context, value),

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:handy_man/modules/vendor/jobs/widgets/ongoing_service/progress_update/assign_bottom_sheet.dart';
+import 'package:handy_man/modules/vendor/jobs/widgets/ongoing_service/progress_update/consent_detail_screen.dart';
 import 'package:handy_man/modules/vendor/jobs/widgets/ongoing_service/progress_update/progress_update_notifier.dart';
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
@@ -12,6 +13,7 @@ import 'package:handy_man/utils/helpers/common_utils.dart';
 import 'package:handy_man/utils/helpers/dashed_border_container.dart';
 import 'package:handy_man/utils/helpers/loader.dart';
 import 'package:handy_man/utils/helpers/screen_size.dart';
+import 'package:handy_man/utils/helpers/toast_helper.dart';
 import 'package:handy_man/utils/router/routes.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
@@ -53,6 +55,40 @@ class ProgressUpdateScreen extends StatelessWidget {
           children: [
             buildCustomerInfo(context, notifier),
             15.verticalSpace,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${notifier.jobDetail.customerName}',
+                    style: AppFonts.text16.regular.style,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(LucideIcons.fileText),
+                  tooltip: 'View consent details',
+                  onPressed: () {
+                    final consentText = notifier.jobDetail.remarks ?? ''; // adjust field name as needed
+
+                    if (consentText.isEmpty) {
+                      // Optional: show toast if nothing to show
+                      ToastHelper.showError("No consent details available.");
+                      return;
+                    }
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ConsentDetailsScreen(
+                          consentText: consentText,
+                          jobId: jobId,
+                          vendorName: notifier.jobDetail.customerName,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
             _buildPhaseContent(context, notifier),
           ],
         ),

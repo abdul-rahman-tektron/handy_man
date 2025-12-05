@@ -3,6 +3,7 @@ import 'package:handy_man/modules/customer/jobs/jobs_notifier.dart';
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/styles.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/common_utils.dart';
 import 'package:handy_man/utils/router/routes.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
@@ -26,7 +27,7 @@ class CompletedServiceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildServiceId(),
+          _buildServiceId(context),
           20.verticalSpace,
           _buildProgressBar(),
           20.verticalSpace,
@@ -36,14 +37,14 @@ class CompletedServiceCard extends StatelessWidget {
     );
   }
 
-  Widget _buildServiceId() {
+  Widget _buildServiceId(BuildContext context) {
     return Row(
       children: [
         Expanded(child: Text(service.serviceName ?? "", style: AppFonts.text16.bold.style)),
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: "#${service.jobId ?? 'N/A'}", style: AppFonts.text14.regular.style),
+              TextSpan(text: "#${service.jobId ?? context.locale.common_na}", style: AppFonts.text14.regular.style),
             ],
           ),
         ),
@@ -84,14 +85,9 @@ class CompletedServiceCard extends StatelessWidget {
         } else if (service.status == AppStatus.paymentCompleted.name) {
           route = AppRoutes.feedback;
         } else {
-          print("Entered sana");
           route = AppRoutes.jobVerification;
           argument = {"jobId": service.jobId, "vendorId" : service.customerId};
         }
-
-        print("argument");
-        print(argument);
-        print(service.status);
 
         Navigator.pushNamed(context, route, arguments: argument).then((_) {
           notifier.initializeData();

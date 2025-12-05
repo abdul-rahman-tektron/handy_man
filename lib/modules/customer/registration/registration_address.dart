@@ -117,11 +117,11 @@ class CustomerRegistrationAddressScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text("Address Details", style: AppFonts.text24.semiBold.style),
+          Text(context.locale.registration_address_title, style: AppFonts.text24.semiBold.style),
           20.verticalSpace,
           CustomSearchDropdown<CommunityDropdownData>(
             fieldName: "Community",
-            hintText: "Enter Community",
+            hintText: context.locale.registration_hint_community,
             controller: customerChangeNotifier.communityController,
             items: customerChangeNotifier.communityDropdownData,
             currentLang: 'en', // You need to inject language if needed
@@ -138,7 +138,7 @@ class CustomerRegistrationAddressScreen extends StatelessWidget {
               Expanded(
                 child: CustomTextField(
                   controller: customerChangeNotifier.addressController,
-                  fieldName: "Address",
+                  fieldName: context.locale.registration_address_title,
                   showAsterisk: true,
                   validator: (value) => Validations.validateAddress(context, value),
                 ),
@@ -169,14 +169,14 @@ class CustomerRegistrationAddressScreen extends StatelessWidget {
           15.verticalSpace,
           CustomTextField(
             controller: customerChangeNotifier.buildingController,
-            fieldName: "Building",
+            fieldName: context.locale.common_building,
             showAsterisk: true,
             validator: (value) => Validations.validateBuilding(context, value),
           ),
           15.verticalSpace,
           CustomTextField(
             controller: customerChangeNotifier.blockController,
-            fieldName: "Block",
+            fieldName: context.locale.common_block,
             showAsterisk: true,
             validator: (value) => Validations.validateBlock(context, value),
           ),
@@ -184,7 +184,7 @@ class CustomerRegistrationAddressScreen extends StatelessWidget {
           privacyPolicyWidget(context, customerChangeNotifier),
           10.verticalSpace,
           CustomButton(
-            text: context.locale.signUp,
+            text: context.locale.common_sign_up,
             onPressed: () {
               if(addressKey.currentState!.validate()) {
                 customerChangeNotifier.performRegistration(context);
@@ -224,7 +224,7 @@ class CustomerRegistrationAddressScreen extends StatelessWidget {
             12.horizontalSpace,
             Expanded(
               child: Text(
-                  "By creating this accounts means you agree to the Terms and Conditions, and our Privacy Policy",
+                context.locale.registration_privacy_text,
                 style: AppFonts.text14.regular.style,
               ),
             ),

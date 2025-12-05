@@ -76,7 +76,7 @@ class QuotationDetailScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text("Quotation Details", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          Text(context.locale.quotation_details_title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -114,7 +114,7 @@ class QuotationDetailScreen extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                const TextSpan(text: 'Priority: ', style: TextStyle(fontSize: 14)),
+                TextSpan(text: context.locale.common_priority, style: TextStyle(fontSize: 14)),
                 TextSpan(
                   text: notifier.jobDetail.priority ?? "None",
                   style: AppFonts.text14.regular.red.style,
@@ -140,7 +140,7 @@ class QuotationDetailScreen extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                const TextSpan(text: "Job Description: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                TextSpan(text: context.locale.common_job_description, style: TextStyle(fontWeight: FontWeight.bold)),
                 TextSpan(text: notifier.jobDetail.remarks ?? "Not Added"),
               ],
             ),
@@ -153,16 +153,13 @@ class QuotationDetailScreen extends StatelessWidget {
   Widget _buildQuotationTable(BuildContext context, QuotationDetailsNotifier notifier) {
     final items = notifier.quotationDetail.items ?? [];
 
-    print("items dataa");
-    print(items);
-
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 18.0),
       width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Quotation Breakdown", style: AppFonts.text16.semiBold.style),
+          Text(context.locale.quotation_breakdown_title, style: AppFonts.text16.semiBold.style),
           15.verticalSpace,
           Row(
             children: [
@@ -178,11 +175,6 @@ class QuotationDetailScreen extends StatelessWidget {
             final quantity = item.quantity ?? "-";
             final price = item.price ?? 0.0;
             final totalAmount = item.totalAmount ?? 0.0;
-
-            print("Product: $product");
-            print("Quantity: $quantity");
-            print("Price: $price");
-            print("Total Amount: $totalAmount");
 
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 6.0),

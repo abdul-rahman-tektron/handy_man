@@ -4,6 +4,7 @@ import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/styles.dart';
 import 'package:flutter/material.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:provider/provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -18,7 +19,7 @@ class SiteVisitScreen extends StatelessWidget {
         builder: (context, notifier, _) {
           return Scaffold(
             body: notifier.siteVisits.isEmpty
-                ? const Center(child: Text("No site visit requests"))
+                ? Center(child: Text(context.locale.site_visit_empty))
                 : ListView.separated(
               padding: const EdgeInsets.all(15),
               separatorBuilder: (_, __) => const SizedBox(height: 12),

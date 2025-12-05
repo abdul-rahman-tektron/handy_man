@@ -93,10 +93,14 @@ class AppWrapper extends StatelessWidget {
                 navigatorKey: MyApp.navigatorKey,
                 title: 'HandyMan',
                 locale: langNotifier.locale,
-                supportedLocales: const [
-                  Locale('en'),
-                  Locale('ar'),
-                ],
+                supportedLocales: const [Locale('en'), Locale('ar'), Locale('es')],
+                localeResolutionCallback: (deviceLocale, supported) {
+                  if (deviceLocale == null) return const Locale('en');
+                  for (final l in supported) {
+                    if (l.languageCode == deviceLocale.languageCode) return l;
+                  }
+                  return const Locale('en');
+                },
                 localizationsDelegates: const [
                   AppLocalizations.delegate,
                   GlobalMaterialLocalizations.delegate,

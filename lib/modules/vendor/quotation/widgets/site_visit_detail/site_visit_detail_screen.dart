@@ -52,12 +52,12 @@ class SiteVisitDetailScreen extends StatelessWidget {
             /// If employees are assigned → show list
             // Step 1: Assign Employee (Multiple)
             if (!notifier.isEmployeeAssigned) ...[
-              _buildAssignEmployeeList(notifier),
+              _buildAssignEmployeeList(context, notifier),
               10.verticalSpace,
               _buildAddEmployeeButton(context, notifier),
               20.verticalSpace,
               CustomButton(
-                text: "Submit Employees",
+                text: context.locale.site_visit_submit_employees,
                 onPressed: notifier.assignedEmployees.isNotEmpty
                     ? () => notifier.submitAssignedEmployees(context)
                     : null,
@@ -66,12 +66,12 @@ class SiteVisitDetailScreen extends StatelessWidget {
 
             /// If employee assigned but quotation not updated → show "Update Quotation"
             if (notifier.isEmployeeAssigned && !notifier.isQuotationUpdated) ...[
-              Text("Assigned Employees", style: AppFonts.text16.semiBold.style),
+              Text(context.locale.site_visit_assigned_employees, style: AppFonts.text16.semiBold.style),
               5.verticalSpace,
-              _buildAssignEmployeeList(notifier),
+              _buildAssignEmployeeList(context, notifier),
               15.verticalSpace,
               CustomButton(
-                text: "Update Quotation",
+                text: context.locale.site_visit_update_quotation,
                 onPressed: () => notifier.navigateToUpdateQuotation(context),
               ),
             ],
@@ -87,13 +87,13 @@ class SiteVisitDetailScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.check_box, size: 50, color: Colors.green),
                       10.verticalSpace,
-                      Text("Quotation has been submitted.", style: AppFonts.text16.regular.style),
+                      Text(context.locale.site_visit_quotation_submitted, style: AppFonts.text16.regular.style),
                     ],
                   ),
                 ),
                 15.verticalSpace,
                 CustomButton(
-                  text: "Back to Home",
+                  text: context.locale.site_visit_back_home,
                   onPressed: () => notifier.navigateToHomeScreen(context),
                 ),
               ]
@@ -107,7 +107,7 @@ class SiteVisitDetailScreen extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: CustomButton(
-            text: "Decline",
+            text: context.locale.site_visit_decline,
             backgroundColor: AppColors.error,
             onPressed: () => notifier.declineRequest(context),
           ),
@@ -117,7 +117,7 @@ class SiteVisitDetailScreen extends StatelessWidget {
   }
 
   /// Employee List
-  Widget _buildAssignEmployeeList(SiteVisitDetailNotifier notifier) {
+  Widget _buildAssignEmployeeList(BuildContext context, SiteVisitDetailNotifier notifier) {
     if (notifier.assignedEmployees.isEmpty) {
       return Container(
         width: double.infinity,
@@ -127,7 +127,7 @@ class SiteVisitDetailScreen extends StatelessWidget {
           children: [
             Icon(Icons.no_accounts, size: 50),
             10.verticalSpace,
-            Text("No employees added yet.", style: AppFonts.text16.regular.style),
+            Text(context.locale.site_visit_no_employees, style: AppFonts.text16.regular.style),
           ],
         ),
       );
@@ -201,7 +201,7 @@ class SiteVisitDetailScreen extends StatelessWidget {
           children: [
             Icon(LucideIcons.plus, size: 20, color: AppColors.primary),
             const SizedBox(width: 10),
-            Text("Add Employee", style: AppFonts.text14.semiBold.style),
+            Text(context.locale.site_visit_add_employee, style: AppFonts.text14.semiBold.style),
           ],
         ),
       ),
@@ -240,7 +240,7 @@ class SiteVisitDetailScreen extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                const TextSpan(text: 'Priority: ', style: TextStyle(fontSize: 14)),
+                TextSpan(text: context.locale.common_priority, style: TextStyle(fontSize: 14)),
                 TextSpan(
                   text: notifier.jobDetail.priority ?? "None",
                   style: AppFonts.text14.regular.red.style,
@@ -266,7 +266,7 @@ class SiteVisitDetailScreen extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                const TextSpan(text: "Job Description: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                TextSpan(text: context.locale.common_job_description, style: TextStyle(fontWeight: FontWeight.bold)),
                 TextSpan(text: notifier.jobDetail.remarks ?? "Not Added"),
               ],
             ),

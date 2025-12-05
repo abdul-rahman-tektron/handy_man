@@ -2,7 +2,7 @@ class AppImages {
   AppImages._();
 
   static const placeholder = 'assets/images/placeholder.png';
-  static const loginImage = 'assets/images/jpg/damac_hills.jpg';
+  static const loginImage = 'assets/images/jpg/handyman.jpg';
   static const logo = 'assets/images/logos/logo.png';
   static const tektronLogo = 'assets/images/logos/tektron_logo.png';
   static const tektronixLogo = 'assets/images/logos/tektronix_logo.png';
@@ -13,7 +13,7 @@ class AppImages {
   static const tenant = 'assets/images/jpg/tenant.jpeg';
   static const vendor = 'assets/images/jpg/vendor.jpeg';
   static const owner = 'assets/images/jpg/owner.jpeg';
-  static const backgroundPattern = 'assets/images/jpg/background_pattern.jpeg';
+  static const backgroundPattern = 'assets/images/jpg/background_pattern.jpg';
   static const otpVerificationImage = 'assets/images/png/otp_verification.png';
   static const uaePassImage = 'assets/images/png/uae_pass.png';
   static const applePay = 'assets/images/png/apple_pay.png';

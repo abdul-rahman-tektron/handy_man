@@ -48,11 +48,12 @@ class HistoryDetailScreen extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 15.h),
                 child: Column(
                   children: [
-                    _buildJobSummary(notifier),
+                    _buildJobSummary(context, notifier),
                     15.verticalSpace,
-                    _buildVendorInfo(notifier),
+                    _buildVendorInfo(context, notifier),
                     15.verticalSpace,
                     _buildWorkDetails(
+                      context,
                       notifier,
                       notifier.customerHistoryDetailData?.jobDetail?.remarks ?? "",
                     ),
@@ -71,7 +72,7 @@ class HistoryDetailScreen extends StatelessWidget {
   }
 
   /// Job Summary
-  Widget _buildJobSummary(HistoryDetailNotifier notifier) {
+  Widget _buildJobSummary(BuildContext context, HistoryDetailNotifier notifier) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -85,16 +86,16 @@ class HistoryDetailScreen extends StatelessWidget {
           style: AppFonts.text14.regular.grey.style,
         ),
         5.verticalSpace,
-        _infoRow("Status", notifier.status),
+        _infoRow(context.locale.common_status, notifier.status),
         _infoRow(
-          "Requested",
+          context.locale.common_requested,
           notifier.customerHistoryDetailData?.jobDetail?.requestedDate?.formatDate() ?? "-",
         ),
         _infoRow(
-          "Completed",
+          context.locale.common_completed,
           notifier.customerHistoryDetailData?.jobDetail?.completedDate?.formatDate() ?? "-",
         ),
-        _infoRow("Priority", notifier.customerHistoryDetailData?.jobDetail?.priority ?? "-"),
+        _infoRow(context.locale.common_priority, notifier.customerHistoryDetailData?.jobDetail?.priority ?? "-"),
       ],
     );
   }
@@ -113,7 +114,7 @@ class HistoryDetailScreen extends StatelessWidget {
   }
 
   /// Vendor Info
-  Widget _buildVendorInfo(HistoryDetailNotifier notifier) {
+  Widget _buildVendorInfo(BuildContext context, HistoryDetailNotifier notifier) {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: AppStyles.commonDecoration,
@@ -129,7 +130,7 @@ class HistoryDetailScreen extends StatelessWidget {
                 ),
                 5.verticalSpace,
                 Text(
-                  "Contact: ${notifier.customerHistoryDetailData?.jobDetail?.vendorPhoneNumber ?? ""}",
+                  "${context.locale.contactColon} ${notifier.customerHistoryDetailData?.jobDetail?.vendorPhoneNumber ?? ""}",
                   style: AppFonts.text14.regular.style,
                 ),
               ],
@@ -146,7 +147,7 @@ class HistoryDetailScreen extends StatelessWidget {
             borderColor: AppColors.secondary,
             textStyle: AppFonts.text14.regular.style,
             fullWidth: false,
-            text: "Call",
+            text: context.locale.common_call,
           ),
         ],
       ),
@@ -154,11 +155,11 @@ class HistoryDetailScreen extends StatelessWidget {
   }
 
   /// Work Details
-  Widget _buildWorkDetails(HistoryDetailNotifier notifier, String notes) {
+  Widget _buildWorkDetails(BuildContext context, HistoryDetailNotifier notifier, String notes) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Work Details", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        Text(context.locale.workDetails, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         5.verticalSpace,
         _buildAfterPhotos(notifier),
         10.verticalSpace,
@@ -166,7 +167,7 @@ class HistoryDetailScreen extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("Employee Name:", style: AppFonts.text16.semiBold.style),
+              Text(context.locale.employeeNameColon, style: AppFonts.text16.semiBold.style),
               5.verticalSpace,
               Text(
                 notifier.customerHistoryDetailData?.jobDetail?.employeeName ?? "",
@@ -180,7 +181,7 @@ class HistoryDetailScreen extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("Notes", style: AppFonts.text16.semiBold.style),
+              Text(context.locale.notes_title, style: AppFonts.text16.semiBold.style),
               5.verticalSpace,
               Text(notes, style: AppFonts.text14.regular.style),
             ],
@@ -214,9 +215,9 @@ class HistoryDetailScreen extends StatelessWidget {
       decoration: AppStyles.commonDecoration,
       child: Row(
         children: [
-          Expanded(child: _buildImageWithLabel(context, "Before", pair.beforePhotoBytes, false)),
+          Expanded(child: _buildImageWithLabel(context, context.locale.common_before, pair.beforePhotoBytes, false)),
           const Icon(Icons.arrow_forward, color: Colors.grey, size: 28),
-          Expanded(child: _buildImageWithLabel(context, "After", pair.afterPhotoBytes, false)),
+          Expanded(child: _buildImageWithLabel(context, context.locale.common_after, pair.afterPhotoBytes, false)),
         ],
       ),
     );
@@ -274,14 +275,14 @@ class HistoryDetailScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Billing", style: AppFonts.text16.semiBold.style),
+          Text(context.locale.billing, style: AppFonts.text16.semiBold.style),
           10.verticalSpace,
           _infoRow(
-            "Total Amount:",
+            context.locale.totalAmountColon,
             "AED ${notifier.customerHistoryDetailData?.jobDetail?.totalAmount?.toStringAsFixed(2) ?? ""}",
           ),
           _infoRow(
-            "Payment Method:",
+            context.locale.paymentMethodColon,
             notifier.customerHistoryDetailData?.jobDetail?.paymentMethod ?? "",
           ),
           10.verticalSpace,
@@ -296,7 +297,7 @@ class HistoryDetailScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 15),
             height: 35,
             radius: 50,
-            text: "Download Invoice",
+            text: context.locale.downloadInvoice,
             textStyle: AppFonts.text14.regular.style.copyWith(color: Colors.purple),
           ),
         ],
@@ -309,7 +310,7 @@ class HistoryDetailScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text("Feedbacks", style: AppFonts.text16.semiBold.style),
+        Text(context.locale.feedback, style: AppFonts.text16.semiBold.style),
         15.verticalSpace,
         notifier.customerHistoryDetailData?.jobDetail?.rating != null
             ? Column(
@@ -350,6 +351,6 @@ class HistoryDetailScreen extends StatelessWidget {
         "vendorName": vendorName ?? "",
         "serviceName": serviceName ?? "",
       },);
-    }, text: "Rebook Service");
+    }, text: context.locale.rebookService);
   }
 }

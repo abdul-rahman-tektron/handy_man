@@ -5,6 +5,7 @@ import 'package:handy_man/modules/common/edit_profile/edit_profile_notifier.dart
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/images.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/loader.dart';
 import 'package:handy_man/utils/helpers/validations.dart';
 import 'package:handy_man/utils/router/routes.dart';
@@ -69,7 +70,7 @@ class EditProfileScreen extends StatelessWidget {
   }
 
   Widget titleWidget(BuildContext context, EditProfileNotifier editProfileNotifier) {
-    return Text("Edit Profile", style: AppFonts.text20.regular.style);
+    return Text(context.locale.editProfile, style: AppFonts.text20.regular.style);
   }
 
   Widget imageWidget(BuildContext context, EditProfileNotifier editProfileNotifier) {
@@ -147,7 +148,7 @@ class EditProfileScreen extends StatelessWidget {
   Widget fullNameTextField(BuildContext context, EditProfileNotifier editProfileNotifier) {
     return CustomTextField(
       controller: editProfileNotifier.fullNameController,
-      fieldName: "Full Name",
+      fieldName: context.locale.common_full_name,
       isSmallFieldFont: true,
       keyboardType: TextInputType.name,
       validator: (value) => Validations.validateName(context, value),
@@ -157,7 +158,7 @@ class EditProfileScreen extends StatelessWidget {
   Widget mobileNumberTextField(BuildContext context, EditProfileNotifier editProfileNotifier) {
     return CustomTextField(
       controller: editProfileNotifier.mobileNumberController,
-      fieldName: "Mobile Number",
+      fieldName: context.locale.common_mobile_number,
       isSmallFieldFont: true,
       keyboardType: TextInputType.phone,
     );
@@ -166,7 +167,7 @@ class EditProfileScreen extends StatelessWidget {
   Widget emailAddressTextField(BuildContext context, EditProfileNotifier editProfileNotifier) {
     return CustomTextField(
       controller: editProfileNotifier.emailAddressController,
-      fieldName: "Email Address",
+      fieldName: context.locale.emailAddress,
       isSmallFieldFont: true,
       keyboardType: TextInputType.emailAddress,
       validator: (value) => Validations.validateEmail(context, value),
@@ -180,7 +181,7 @@ class EditProfileScreen extends StatelessWidget {
         Expanded(
           child: CustomTextField(
             controller: editProfileNotifier.addressController,
-            fieldName: "Address",
+            fieldName: context.locale.common_address,
             showAsterisk: true,
             validator: (value) => Validations.validateAddress(context, value),
           ),
@@ -216,7 +217,7 @@ class EditProfileScreen extends StatelessWidget {
   Widget buildingTextField(BuildContext context, EditProfileNotifier editProfileNotifier) {
     return CustomTextField(
       controller: editProfileNotifier.buildingController,
-      fieldName: "Building",
+      fieldName: context.locale.common_building,
       showAsterisk: true,
       validator: (value) => Validations.validateBuilding(context, value),
     );
@@ -225,13 +226,13 @@ class EditProfileScreen extends StatelessWidget {
   Widget blockTextField(BuildContext context, EditProfileNotifier editProfileNotifier) {
     return CustomTextField(
       controller: editProfileNotifier.blockController,
-      fieldName: "Block",
+      fieldName: context.locale.common_block,
       showAsterisk: true,
       validator: (value) => Validations.validateBlock(context, value),
     );
   }
 
   Widget saveButton(BuildContext context, EditProfileNotifier editProfileNotifier) {
-    return CustomButton(text: "Save", onPressed: () => editProfileNotifier.saveData(context));
+    return CustomButton(text: context.locale.common_save, onPressed: () => editProfileNotifier.saveData(context));
   }
 }

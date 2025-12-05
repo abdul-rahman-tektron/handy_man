@@ -6,6 +6,7 @@ import 'package:handy_man/modules/customer/jobs/widgets/job_verification/job_ver
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/styles.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/common_utils.dart';
 import 'package:handy_man/utils/helpers/loader.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
@@ -56,7 +57,7 @@ class JobVerificationScreen extends StatelessWidget {
                       },
                     );
                   },
-                  text: "Rework",
+                  text: context.locale.rework,
                 ),
               ),
               10.horizontalSpace,
@@ -65,7 +66,7 @@ class JobVerificationScreen extends StatelessWidget {
                   onPressed: () {
                     notifier.apiUpdateJobStatus(context, AppStatus.jobVerifiedPaymentPending.id);
                   },
-                  text: "Proceed",
+                  text: context.locale.top_vendors_proceed,
                 ),
               ),
             ],
@@ -79,7 +80,7 @@ class JobVerificationScreen extends StatelessWidget {
             15.verticalSpace,
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15.0),
-              child: Text("Before & After Images", style: Theme.of(context).textTheme.titleMedium),
+              child: Text(context.locale.beforeAfterImages, style: Theme.of(context).textTheme.titleMedium),
             ),
             SizedBox(height: 12.h),
             _buildBeforeAfterPairs(context, notifier, notifier.fileData),
@@ -94,7 +95,7 @@ class JobVerificationScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Feedback:", style: AppFonts.text14.bold.style),
+                  Text(context.locale.feedback, style: AppFonts.text14.bold.style),
                   10.verticalSpace,
                   Text(
                     notifier.notes ?? "",
@@ -111,7 +112,7 @@ class JobVerificationScreen extends StatelessWidget {
   }
 
   Widget _buildBeforeAfterPairs(BuildContext context, JobVerificationNotifier notifier, List<CompletionPhoto> pairs) {
-    if (pairs.isEmpty) return Center(child: const Text("No image pairs available"));
+    if (pairs.isEmpty) return Center(child: Text(context.locale.noImagePairsAvailable));
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 15.0),
@@ -139,7 +140,7 @@ class JobVerificationScreen extends StatelessWidget {
                         }
                       },
                       child: _buildImageWithLabel(
-                        label: "Before",
+                        label: context.locale.common_before,
                         imageUrl: pair.beforePhotoUrl ?? "",
                         isVideo: pair.isBeforeVideo ?? false,
                         controller: notifier.videoController,
@@ -161,7 +162,7 @@ class JobVerificationScreen extends StatelessWidget {
                         }
                       },
                       child: _buildImageWithLabel(
-                        label: "After",
+                        label: context.locale.common_after,
                         imageUrl: pair.afterPhotoUrl ?? "",
                         isVideo: pair.isBeforeVideo ?? false,
                         controller: notifier.videoController,
@@ -190,7 +191,7 @@ class JobVerificationScreen extends StatelessWidget {
                   textStyle: AppFonts.text14.regular.style,
                   height: 35,
                   padding: EdgeInsets.symmetric(horizontal: 10),
-                  text: "Compare",
+                  text: context.locale.compare,
                 ),
               ],
             ],

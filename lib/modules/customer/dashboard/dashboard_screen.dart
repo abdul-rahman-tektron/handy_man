@@ -5,6 +5,7 @@ import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/images.dart';
 import 'package:handy_man/res/styles.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/screen_size.dart';
 import 'package:handy_man/utils/router/routes.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
@@ -45,11 +46,11 @@ class CustomerDashboardScreen extends StatelessWidget {
                   children: [
                     _buildPromotionsCard(context, notifier),
                     15.verticalSpace,
-                    _buildQuickStatsGrid(notifier),
+                    _buildQuickStatsGrid(context, notifier),
                     20.verticalSpace,
                     Row(
                       children: [
-                        Expanded(child: _buildHeader("Categories")),
+                        Expanded(child: _buildHeader(context.locale.categories)),
                         GestureDetector(
                           onTap: () {
                             Navigator.pushReplacementNamed(
@@ -62,7 +63,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                             padding: EdgeInsets.symmetric(horizontal: 15.0),
                             child: Row(
                               children: [
-                                Text("view all", style: AppFonts.text14.regular.style),
+                                Text(context.locale.viewAll, style: AppFonts.text14.regular.style),
                                 3.horizontalSpace,
                                 Icon(LucideIcons.chevronRight, size: 16.sp),
                               ],
@@ -233,7 +234,19 @@ class CustomerDashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildQuickStatsGrid(CustomerDashboardNotifier notifier) {
+  Widget _buildQuickStatsGrid(BuildContext context, CustomerDashboardNotifier notifier) {
+    final l = context.locale;
+    String statLabel(String key) {
+      switch (key) {
+        case 'dashboard_ongoing':
+          return l.dashboard_ongoing;
+        case 'dashboard_completed':
+          return l.dashboard_completed;
+        default:
+          return key;
+      }
+    }
+
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 15),
       physics: const NeverScrollableScrollPhysics(),
@@ -274,7 +287,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     2.verticalSpace,
-                    Text(stat.label, style: AppFonts.text14.regular.style),
+                    Text(statLabel(stat.label), style: AppFonts.text14.regular.style),
                   ],
                 ),
               ),
@@ -290,6 +303,39 @@ class CustomerDashboardScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 15.0),
       child: Text(title, style: AppFonts.text16.semiBold.style),
     );
+  }
+
+  String quickActionLabel(BuildContext context, String id) {
+    final l = context.locale;
+    switch (id) {
+      case 'new_service':
+        return l.newService;
+      case 'pending_quotation':
+        return l.pendingQuotation;
+      case 'track_request':
+        return l.trackRequest;
+      case 'make_payment':
+        return l.makePayment;
+      default:
+        return id;
+    }
+  }
+
+  void onQuickActionTap(BuildContext context, String id) {
+    switch (id) {
+      case 'new_service':
+        Navigator.pushNamed(context, AppRoutes.newServices);
+        break;
+      case 'pending_quotation':
+        Navigator.pushNamed(context, AppRoutes.quotationRequestList);
+        break;
+      case 'track_request':
+        Navigator.pushNamed(context, AppRoutes.tracking);
+        break;
+      case 'make_payment':
+        Navigator.pushNamed(context, AppRoutes.payment);
+        break;
+    }
   }
 
   Widget _buildQuickActions(BuildContext context, CustomerDashboardNotifier notifier) {
@@ -317,17 +363,7 @@ class CustomerDashboardScreen extends StatelessWidget {
             final iconColor = iconColors[index % iconColors.length];
 
             return GestureDetector(
-              onTap: () {
-                if (action.label == "New Service") {
-                  Navigator.pushNamed(context, AppRoutes.newServices);
-                } else if (action.label == "Pending Quotation") {
-                  Navigator.pushNamed(context, AppRoutes.quotationRequestList);
-                } else if (action.label == "Track Request") {
-                  Navigator.pushNamed(context, AppRoutes.tracking);
-                } else if (action.label == "Make Payment") {
-                  Navigator.pushNamed(context, AppRoutes.payment);
-                }
-              },
+              onTap: () => onQuickActionTap(context, action.id),
               child: Container(
                 decoration: AppStyles.commonDecoration,
                 child: Center(
@@ -340,7 +376,10 @@ class CustomerDashboardScreen extends StatelessWidget {
                         color: AppColors.secondary,
                       ),
                       10.verticalSpace,
-                      Text(action.label, style: AppFonts.text14.regular.style),
+                      Text(
+                        quickActionLabel(context, action.id),
+                        style: AppFonts.text14.regular.style,
+                      ),
                     ],
                   ),
                 ),

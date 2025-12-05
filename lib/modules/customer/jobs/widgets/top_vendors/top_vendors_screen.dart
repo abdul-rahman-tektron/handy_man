@@ -2,6 +2,7 @@ import 'package:handy_man/core/model/customer/top_vendors/top_vendors_response.d
 import 'package:handy_man/modules/customer/jobs/widgets/top_vendors/top_vendors_notifier.dart';
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/loader.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
@@ -37,7 +38,7 @@ class TopVendorsScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: CustomButton(
-                  text: "Proceed",
+                  text: context.locale.top_vendors_proceed,
                   onPressed: notifier.selectedVendorIds.isNotEmpty
                       ? () => notifier.apiQuotationRequest(context)
                       : null,
@@ -53,7 +54,7 @@ class TopVendorsScreen extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Expanded(child: Text("Top Vendors", style: AppFonts.text20.semiBold.style)),
+                      Expanded(child: Text(context.locale.top_vendors_title, style: AppFonts.text20.semiBold.style)),
                     ],
                   ),
                 ),
@@ -62,7 +63,7 @@ class TopVendorsScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15.0),
                   child: Text(
-                    "${notifier.selectedCount} vendors selected",
+                    context.locale.top_vendors_selected_count(notifier.selectedCount),
                     style: AppFonts.text16.regular.style.copyWith(color: AppColors.primary),
                   ),
                 ),
@@ -71,7 +72,7 @@ class TopVendorsScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15.0),
                   child: Text(
-                    "Select Vendors to provide the best quotation for the Service",
+                    context.locale.top_vendors_subheading,
                     style: AppFonts.text16.regular.style,
                   ),
                 ),
@@ -81,7 +82,7 @@ class TopVendorsScreen extends StatelessWidget {
                   child: notifier.isLoading
                       ? Center(child: LottieLoader())
                       : notifier.topVendors.isEmpty
-                      ? Center(child: Text("No vendors found for this service"))
+                      ? Center(child: Text(context.locale.top_vendors_no_data))
                       : ListView.builder(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           itemCount: notifier.topVendors.length,
@@ -108,7 +109,7 @@ class TopVendorsScreen extends StatelessWidget {
   ) {
     final bool isSelected = notifier.isSelected(index);
 
-    final cleanAddress = notifier.vendorCleanAddresses[vendor.vendorId ?? -1] ?? "Address";
+    final cleanAddress = notifier.vendorCleanAddresses[vendor.vendorId ?? -1] ?? context.locale.common_address;
     final distanceKm = notifier.vendorDistances[vendor.vendorId ?? -1];
 
     return GestureDetector(
@@ -140,7 +141,7 @@ class TopVendorsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    vendor.vendorName ?? "Vendor Name",
+                    vendor.vendorName ?? context.locale.top_vendors_default_vendor_name,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
@@ -149,7 +150,7 @@ class TopVendorsScreen extends StatelessWidget {
                   Text(
                     distanceKm != null
                         ? "${distanceKm.toStringAsFixed(1)} km"
-                        : "Distance unavailable",
+                        : context.locale.top_vendors_distance_unavailable,
                     style: const TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                   const SizedBox(height: 6),

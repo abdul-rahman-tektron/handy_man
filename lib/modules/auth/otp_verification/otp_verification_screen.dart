@@ -2,6 +2,7 @@ import 'package:handy_man/modules/auth/otp_verification/otp_verification_notifie
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
 import 'package:handy_man/res/images.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/widgets/custom_app_bar.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
 import 'package:flutter/material.dart';
@@ -43,12 +44,12 @@ class OtpVerificationScreen extends StatelessWidget {
                   Image.asset(AppImages.otpVerificationImage, scale: 2.5,),
                   50.verticalSpace,
                   Text(
-                    "Please Enter your Verification Code",
+                    context.locale.pleaseEnterVerificationCode,
                     style: AppFonts.text20.semiBold.style,
                   ),
                   10.verticalSpace,
                   Text(
-                    "We’ve sent a 6-digit code to your registered email Id.",
+                    context.locale.otpSentMessage,
                     textAlign: TextAlign.center,
                     style: AppFonts.text16.regular.style,
                   ),
@@ -89,7 +90,7 @@ class OtpVerificationScreen extends StatelessWidget {
                   50.verticalSpace,
             
                   // Verify button
-                  CustomButton(text: "Verify", onPressed: () => notifier.verifyOtp(context)),
+                  CustomButton(text: context.locale.verify, onPressed: () => notifier.verifyOtp(context)),
             
                   10.verticalSpace,
             
@@ -97,10 +98,10 @@ class OtpVerificationScreen extends StatelessWidget {
                   notifier.isResendEnabled
                       ? TextButton(
                     onPressed: notifier.resendOtp,
-                    child: Text("Resend Code", style: AppFonts.text16.regular.style),
+                    child: Text(context.locale.resendCode, style: AppFonts.text16.regular.style),
                   )
                       : Text(
-                    "Resend available in ${notifier.secondsRemaining}s",
+                    "${context.locale.resendAvailableIn} ${notifier.secondsRemaining}s",
                     style: AppFonts.text16.regular.style,
                   ),
                 ],

@@ -23,6 +23,17 @@ class QuotationListNotifier extends BaseChangeNotifier {
   List<QuotationRequestListData> jobs = [];
   int? jobId;
 
+  bool? consentIsAtHome; // Q1
+  bool? consentOkWhenOut; // Q2
+  bool consentAcceptedTerms = false;
+  bool consentSubmitting = false;
+
+  // Controllers for text fields
+  final TextEditingController consentKeyLocationController = TextEditingController();
+  final TextEditingController consentAltTimeController = TextEditingController();
+  final TextEditingController consentExtraNotesController = TextEditingController();
+  final TextEditingController consentVisitDateController = TextEditingController(); // yyyy-MM-dd
+
   QuotationListNotifier(this.jobId) {
     initializeData();
   }
@@ -30,6 +41,156 @@ class QuotationListNotifier extends BaseChangeNotifier {
   initializeData() async {
     await loadUserData();
     await apiQuotationRequestList();
+  }
+
+  @override
+  void dispose() {
+    consentKeyLocationController.dispose();
+    consentAltTimeController.dispose();
+    consentExtraNotesController.dispose();
+    consentVisitDateController.dispose();
+    super.dispose();
+  }
+
+  void resetConsentForm() {
+    consentIsAtHome = null;
+    consentOkWhenOut = null;
+    consentAcceptedTerms = false;
+    consentSubmitting = false;
+    consentKeyLocationController.clear();
+    consentAltTimeController.clear();
+    consentExtraNotesController.clear();
+    consentVisitDateController.clear();
+    notifyListeners();
+  }
+
+  void setIsAtHome(bool? value) {
+    consentIsAtHome = value;
+    if (value == true) {
+      // Clear "not at home" related fields
+      consentOkWhenOut = null;
+      consentKeyLocationController.clear();
+      consentAltTimeController.clear();
+    }
+    notifyListeners();
+  }
+
+  void setOkWhenOut(bool? value) {
+    consentOkWhenOut = value;
+    notifyListeners();
+  }
+
+  void setAcceptedTerms(bool value) {
+    consentAcceptedTerms = value;
+    notifyListeners();
+  }
+
+  void setVisitDate(DateTime date) {
+    // format as yyyy-MM-dd
+    final String formatted =
+        "${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
+    consentVisitDateController.text = formatted;
+    notifyListeners();
+  }
+
+  String _buildConsentSummary() {
+    final buffer = StringBuffer();
+
+    buffer.writeln("US Home Service – Access Consent:");
+
+    buffer.writeln(
+      consentIsAtHome == true
+          ? "- Customer will be at home during the scheduled visit."
+          : "- Customer will NOT be at home during the scheduled visit.",
+    );
+
+    if (consentIsAtHome == false) {
+      if (consentOkWhenOut == true) {
+        buffer.writeln("- Customer allows vendor to visit when they are not at home.");
+        buffer.writeln("- Key / access instructions: ${consentKeyLocationController.text.trim()}");
+      } else {
+        buffer.writeln("- Customer does not allow vendor to visit when they are out.");
+        buffer.writeln("- Customer requested alternative date/time: ${consentAltTimeController.text.trim()}");
+      }
+    }
+
+    buffer.writeln("- Terms & conditions accepted by customer.");
+    return buffer.toString();
+  }
+
+  Future<void> submitBookingConsent(
+      BuildContext context, {
+        required int jobId,
+        required int quotationRequestId,
+        required int quotationResponseId,
+        required int vendorId,
+        String? vendorName,
+        String? initialNote, // optional if you want to pass something default
+      }) async {
+    // 1) Basic validations (moved from screen)
+    if (consentVisitDateController.text.trim().isEmpty) {
+      ToastHelper.showError("Please select the service date.");
+      return;
+    }
+
+    if (consentIsAtHome == null) {
+      ToastHelper.showError("Please confirm if you will be at home at the selected time.");
+      return;
+    }
+
+    if (consentIsAtHome == false && consentOkWhenOut == null) {
+      ToastHelper.showError("Please confirm if it is okay to visit when you are out.");
+      return;
+    }
+
+    if (consentIsAtHome == false &&
+        consentOkWhenOut == true &&
+        consentKeyLocationController.text.trim().isEmpty) {
+      ToastHelper.showError("Please specify where the key/access instructions will be.");
+      return;
+    }
+
+    if (consentIsAtHome == false &&
+        consentOkWhenOut == false &&
+        consentAltTimeController.text.trim().isEmpty) {
+      ToastHelper.showError("Please provide an alternative preferred date/time.");
+      return;
+    }
+
+    if (!consentAcceptedTerms) {
+      ToastHelper.showError("Please accept the home access terms and conditions.");
+      return;
+    }
+
+    consentSubmitting = true;
+    notifyListeners();
+
+    final String consentSummary = _buildConsentSummary();
+
+    final String combinedRemarks = [
+      if (initialNote != null && initialNote.isNotEmpty) initialNote,
+      consentSummary,
+      if (consentExtraNotesController.text.trim().isNotEmpty)
+        "Customer additional note: ${consentExtraNotesController.text.trim()}",
+    ].where((e) => e != null && e.toString().trim().isNotEmpty).join("\n");
+
+    try {
+      await apiJobBooking(
+        context,
+        jobId: jobId,
+        quotationRequestId: quotationRequestId,
+        quotationResponseId: quotationResponseId,
+        vendorId: vendorId,
+        remarks: combinedRemarks,
+        dateOfVisit: consentVisitDateController.text.trim(),
+      );
+
+      // if apiJobBooking navigates on success, just reset local form
+      resetConsentForm();
+    } finally {
+      consentSubmitting = false;
+      notifyListeners();
+    }
   }
 
   Future<void> apiQuotationRequestList() async {

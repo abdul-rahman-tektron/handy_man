@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:handy_man/utils/extensions.dart';
 
 class NotFoundScreen extends StatelessWidget {
   const NotFoundScreen({super.key});
@@ -7,11 +8,11 @@ class NotFoundScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Page Not Found'),
+        title: Text(context.locale.pageNotFound),
       ),
-      body: const Center(
+      body: Center(
         child: Text(
-          '404 - The page you are looking for does not exist.',
+          context.locale.pageNotFoundDescription,
           style: TextStyle(fontSize: 18),
           textAlign: TextAlign.center,
         ),

@@ -2,6 +2,7 @@ import 'package:handy_man/modules/customer/jobs/widgets/tracking/tracking_notifi
 import 'package:handy_man/modules/customer/jobs/widgets/tracking/tracking_steps.dart';
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
+import 'package:handy_man/utils/extensions.dart';
 import 'package:handy_man/utils/helpers/common_utils.dart';
 import 'package:handy_man/utils/widgets/custom_buttons.dart';
 import 'package:handy_man/utils/widgets/custom_linear_progress_indicator.dart';
@@ -31,8 +32,8 @@ class TrackingScreen extends StatelessWidget {
                 child: CustomButton(
                   text: (notifier.jobStatusTrackingData?.isNotEmpty ?? false) &&
                       notifier.jobStatusTrackingData!.last.status == AppStatus.quotationAccepted.name
-                      ? "Cancel Jobs"
-                      : "Call - Abdul Rahman",
+                      ? context.locale.tracking_footer_cancel
+                      : context.locale.tracking_footer_call_with_name(notifier.partyInfo?.employeeName ?? ""),
                   onPressed: () {
                     if (notifier.jobStatusTrackingData?.last.status ==
                         AppStatus.quotationAccepted.name) {
@@ -53,7 +54,7 @@ class TrackingScreen extends StatelessWidget {
             body: Column(
               children: [
                 _buildMapSection(context, notifier),
-                _buildInfoSection(notifier),
+                _buildInfoSection(context, notifier),
               ],
             ),
           );
@@ -84,7 +85,7 @@ class TrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoSection(TrackingNotifier notifier) {
+  Widget _buildInfoSection(BuildContext context, TrackingNotifier notifier) {
     return Expanded(
       flex: 1,
       child: Container(
@@ -101,8 +102,8 @@ class TrackingScreen extends StatelessWidget {
                     icon: LucideIcons.clockFading,
                     iconBg: const Color(0xffeff7ef),
                     iconColor: Colors.green,
-                    title: 'Est. Distance:',
-                    value: notifier.estimatedDistance ?? "Loading...",
+                    title: context.locale.tracking_est_distance,
+                    value: notifier.estimatedDistance ?? context.locale.tracking_loading,
                   ),
                 ),
                 10.horizontalSpace,
@@ -111,8 +112,8 @@ class TrackingScreen extends StatelessWidget {
                     icon: LucideIcons.rulerDimensionLine,
                     iconBg: const Color(0xfffdf5e7),
                     iconColor: Colors.orange,
-                    title: 'Est. Duration:',
-                    value: notifier.estimatedDuration ?? "Loading...",
+                    title: context.locale.tracking_est_distance,
+                    value: notifier.estimatedDuration ?? context.locale.tracking_loading,
                   ),
                 ),
               ],
@@ -141,7 +142,7 @@ class TrackingScreen extends StatelessWidget {
         child: IconButton(
           icon: const Icon(Icons.close, color: Colors.black87),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Close map',
+          tooltip: context.locale.tracking_close_map,
         ),
       ),
     );

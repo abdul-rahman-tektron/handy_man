@@ -1,4 +1,5 @@
 import 'package:handy_man/core/model/vendor/quotation_request/quotation_request_list_response.dart';
+import 'package:handy_man/modules/customer/dashboard/quotation_list/booking_consent_screen.dart';
 import 'package:handy_man/modules/customer/dashboard/quotation_list/quotation_list_notifier.dart';
 import 'package:handy_man/res/colors.dart';
 import 'package:handy_man/res/fonts.dart';
@@ -43,13 +44,13 @@ class QuotationListScreen extends StatelessWidget {
           child: notifier.isLoading
               ? const Center(child: LottieLoader())
               : notifier.jobs.isEmpty
-              ? const Center(child: Text("No Quotations found"))
+              ? Center(child: Text(context.locale.noQuotationsFound))
               : Column(
                   children: [
                     15.verticalSpace,
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [_buildHeader()],
+                      children: [_buildHeader(context)],
                     ),
                     10.verticalSpace,
                     ...notifier.jobs.expand(
@@ -66,14 +67,11 @@ class QuotationListScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 15),
       child: Column(
-        children: [
-          Text("Quotation List", style: AppFonts.text20.semiBold.style),
-          // _buildGradientUnderline("Quotation List", AppFonts.text20.semiBold.style),
-        ],
+        children: [Text(context.locale.quotationList, style: AppFonts.text20.semiBold.style)],
       ),
     );
   }
@@ -213,7 +211,10 @@ class QuotationListScreen extends StatelessWidget {
               children: [
                 Text("Site Visit Requested By Vendor", style: AppFonts.text16.semiBold.style),
                 15.verticalSpace,
-                Text("Requested Date: ${quotation.requestedDate?.formatDate()}", style: AppFonts.text14.regular.style),
+                Text(
+                  "Requested Date: ${quotation.requestedDate?.formatDate()}",
+                  style: AppFonts.text14.regular.style,
+                ),
                 15.verticalSpace,
                 Text(
                   "The vendor cannot evaluate the issue remotely. "
@@ -324,12 +325,10 @@ class QuotationListScreen extends StatelessWidget {
   }
 
   Widget _buildFooterActions(
-    BuildContext context,
-    QuotationListNotifier notifier,
-    JobQuotationResponce quotation,
-  ) {
-    // final quotation = quotation.jobQuotationRequest?.firstWhere((q) => q.hasQuotationResponse == true);
-
+      BuildContext context,
+      QuotationListNotifier notifier,
+      JobQuotationResponce quotation,
+      ) {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Row(
@@ -338,19 +337,26 @@ class QuotationListScreen extends StatelessWidget {
             child: CustomButton(
               height: 40,
               onPressed: () {
-                bookingConfirmationPopup(
+                // reset consent form each time user opens the screen
+                notifier.resetConsentForm();
+
+                Navigator.push(
                   context,
-                  onConfirm: (String isoDate, String? note) async {
-                    await notifier.apiJobBooking(
-                      context,
-                      jobId: quotation.jobId ?? 0,
-                      quotationRequestId: quotation.quotationResponceId ?? 0,
-                      quotationResponseId: quotation.quotationResponceId ?? 0,
-                      vendorId: quotation.vendorId ?? 0,
-                      remarks: (note != null && note.isNotEmpty) ? note : "Accepted by customer",
-                      dateOfVisit: isoDate, // yyyy-MM-dd
-                    );
-                  },
+                  MaterialPageRoute(
+                    builder: (_) => ChangeNotifierProvider.value(
+                      value: notifier, // reuse same notifier
+                      child: BookingConsentScreen(
+                        jobId: quotation.jobId ?? 0,
+                        quotationRequestId: quotation.quotationResponceId ?? 0,
+                        quotationResponseId: quotation.quotationResponceId ?? 0,
+                        vendorId: quotation.vendorId ?? 0,
+                        vendorName: quotation.vendorName ?? "",
+                        requestedDate: quotation.requestedDate,
+                        // initialNote is optional
+                        initialNote: "Accepted by customer",
+                      ),
+                    ),
+                  ),
                 );
               },
               backgroundColor: AppColors.white,
